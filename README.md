@@ -20,7 +20,9 @@ All reports are synthetic. No real patient data is used.
 | `run_eval.py` | Runs the three arms, 5 runs per case with a majority vote, and scores them |
 | `make_page.py` | Writes `results/<run>/results.html` |
 | `make_example_pdf.py` | Lays out one made-up report as a lab-sheet PDF for slides (`pip install reportlab`) |
-| `report/` | The write-up (PDF and Markdown), the architecture picture and an example report PDF |
+| `report/project_overview.pdf`, `.md` | Project overview: what the demo does, the maths, scoring, results and limits |
+| `report/test_results_medgemma_4b.html` (+ `_summary.json`) | Results page of the full run (50 test reports, 5 runs each) |
+| `report/example_lab_report_case003.pdf` | One made-up lab report laid out as a lab sheet, with its worked answer |
 
 ## Setup (Windows, once)
 

@@ -1,20 +1,20 @@
-# Cloud-guided local model demo: KDIGO report
+# Cloud-guided local model demo: KDIGO project overview
 
 Dec 14, 2026 · @Jon
 
 ## Summary
 
-The demo is built and ready to run, but it has not yet been run on MedGemma, so there are no real accuracy numbers yet. It is a small runnable copy of the MedOrchestra idea, applied to lab results instead of radiology reports.
+On 50 made-up test reports, MedGemma 4B got the full kidney staging right in 90% of cases when it followed the cloud-written steps, against 6% on its own and 14% with the guideline pasted in. It is a small runnable copy of the MedOrchestra idea, applied to lab results instead of radiology reports.
 
 **The problem it solves.** Private medical data, such as your lab results, should not be sent to a cloud AI. A small model that runs on your own PC keeps the data private, but it is too weak to apply a long medical rulebook correctly by itself. The demo tests whether a strong cloud model can make the small local model better without ever seeing the private data.
 
 **How.** The cloud model (Claude) reads only the public rulebook, the KDIGO kidney guideline. It turns the guideline into short reading instructions for the local model, plus a few lines of fixed rules written as code. The local model (MedGemma 4B, the largest MedGemma that fits in the 8 GB of Jon's RTX 3070 Ti) reads the reports and follows those instructions. The same local model is also tested alone, on the same reports, and the two scores are compared.
 
-**Status as of today.** The code, 80 made-up reports and the first set of instructions are done. A first check on MedGemma 4B (5 test cases, 1 run each) gave full staging right in 0 of 5 for the model alone, 1 of 5 with the guideline, and 5 of 5 with the cloud-written steps. Five cases is too few to draw conclusions; the full 50-case run with 5 runs per case is next. In that check, 3 of the 10 answers from the first two versions were empty because the model repeated itself until it ran out of room. The runner now caps the length of its reasoning so this counts less against those versions.
+**Status as of today.** The code, 80 made-up reports and the first set of instructions are done. The full run (50 test reports, 5 runs each, majority vote) is done; the numbers and their limits are under "Results on the 50 test reports". The cloud refinement loop has not been run yet, so these results use the first-draft step prompts.
 
 ## Architecture
 
-![Architecture: cloud side and PC side](architecture.png)
+*Diagram: Test reports stay on the PC; the cloud sees only public and made-up data (architecture · cloud side and PC side)*
 
 Only two kinds of data cross to the cloud: the public guideline and answers to made-up practice cases. The test reports, which stand in for private lab results, are read only by MedGemma on the PC. Version 1 is MedGemma alone, version 2 is MedGemma with the full guideline, and version 3 is MedGemma with the step prompts plus the rules code.
 
@@ -89,6 +89,35 @@ The results table has five score columns, in this order: full, G, A, status, ris
 
 The results also show **no answer**: the number of cases where the model gave an empty or broken answer. These count as wrong in every column.
 
+## Results on the 50 test reports
+
+With the cloud-written steps, MedGemma 4B got the full staging right in 45 of 50 reports (90%). On its own it got 3 (6%), and with the full guideline pasted in it got 7 (14%). Run on 14 December 2026 on Jon's RTX 3070 Ti: 50 made-up test reports, 5 runs each, majority vote, first-draft step prompts (no cloud refinement yet).
+
+| Score | Local model alone | Local model + full guideline | Local model + cloud-written steps |
+| --- | --- | --- | --- |
+| **full** (G + A + status) | 6% | 14% | **90%** |
+| G (kidney filtering) | 40% | 46% | 92% |
+| A (urine protein) | 34% | 38% | 90% |
+| status (CKD or not) | 58% | 54% | 92% |
+| risk | 20% | 54% | 92% |
+| no answer (cases) | 0 | 0 | 4 |
+| Cohen's kappa, G | 0.26 | 0.33 | 0.90 |
+| Cohen's kappa, status | 0.14 | 0.03 | 0.87 |
+
+**What the numbers say.**
+
+- **The model alone and with the guideline mostly guess.** Their status scores (58% and 54%) look reasonable, but 28 of the 50 reports are CKD and both versions call almost everything CKD. The kappa close to 0 shows that this is barely better than chance. Of the 11 "possible CKD" reports, the model alone got 1 right and the guideline version 0.
+- **Pasting in the guideline helps little.** It mainly improves risk (20% to 54%), because the risk table is in the text. Staging barely changes, because the model still has to do the eGFR formula and the 3-month rule in its head.
+- **The guided version's mistakes are mostly empty answers.** Of its 5 wrong reports, 4 were "no answer": in all 5 runs of those reports, the urine albumin step returned an empty value where a number was needed, so the rules code could not finish. Only 1 report got a wrong stage (A3 instead of A2). A check that asks the model again when a step comes back empty would likely fix most of these.
+
+**Limits to keep in mind.**
+
+- **The test is partly circular.** The same rules code made the correct answers and does the maths in the guided version. A perfect reading step therefore gives a perfect score by construction, and the 90% mostly measures how well MedGemma reads values out of text.
+- **The maths is done by code only in the guided version.** The other two versions must calculate in the model's head. That is the point of the method, but it means the gap is not only better prompts.
+- **Made-up reports.** They are cleaner and more regular than real ones; real reports would likely score lower.
+- **Small sample.** With 50 reports, each report is 2 percentage points. A difference of a few points means little; the gap between 6% and 90% is far larger than chance.
+- **Sensitivity is not reported yet.** For a medical tool, the share of true CKD cases that are caught matters more than overall accuracy. It is a planned addition (see "What is still missing").
+
 The percentages are the share of test reports scored correct, after the 5-run majority vote. For example, "full 100%" on 5 cases means that, for all 5 reports, G, A and the CKD status all matched the answer key. The results page also shows Cohen's kappa, which measures agreement beyond what guessing would give, and error tables showing which stages get confused.
 
 ## Differences from MedOrchestra
@@ -106,7 +135,7 @@ The idea is the same; the setting is smaller and the answers are exact.
 | Who makes the practice cases | The cloud model | A script, so every case has an exact answer |
 | What the cloud model writes | The steps, the prompts and the combining rules | The prompt text. The step list and combining code were written once in this chat |
 | Comparison with doctors | Yes, three specialists | No |
-| Result | 49% alone, 57% with guideline, 70% with cloud help | Not run yet |
+| Result | 49% alone, 57% with guideline, 70% with cloud help | 6% alone, 14% with guideline, 90% with cloud help (full staging, 50 made-up reports) |
 
 Two consequences matter. Scoring here is exact, which the paper could not have. But the cloud side here is less automatic: the paper's cloud model decided the steps itself each time, while this demo fixed them once.
 
@@ -127,9 +156,10 @@ Two consequences matter. Scoring here is exact, which the paper could not have. 
 
 ## What is still missing
 
-The biggest gap is real numbers: the three versions have not been run on MedGemma yet.
+The biggest gap is the test itself: the reports are made-up and scored by the same rules code the guided version uses, so the next steps aim at a fairer and harder test.
 
-- [ ] First run on Jon's PC (5-case check, then the full 50 cases)
+- [ ] Sensitivity per class (of the reports that truly are CKD, how many are called CKD) and the same for "possible CKD" and "no CKD"
+- [ ] Ask the model again when a step returns an empty value (caused 4 of the 5 wrong answers in the guided version)
 - [ ] Run the Claude refinement loop (`orchestrate_cloud.py`); needs an Anthropic API key or `ant auth login`
 - [ ] A fourth version that separates the two effects: local model + cloud-written steps, but no rules code. This shows how much of the gain comes from the prompts and how much from the code
 - [ ] Let Claude also choose the steps and write its own practice cases, as in the paper

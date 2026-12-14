@@ -1,0 +1,6 @@
+# Let git handle line endings for text files
+* text=auto
+
+# Never touch line endings in these
+*.pdf binary
+*.png binary
