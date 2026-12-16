@@ -1,0 +1,4 @@
+{
+  "base": "You are reading the body of a CT report from a patient with pancreatic cancer. Assign the NCCN resectability category: 1 = Resectable, 2 = Borderline Resectable, 3 = Locally Advanced / Unresectable. Reply in JSON with a short reasoning and the stage number.",
+  "guide": "You are reading the body of a CT report from a patient with pancreatic cancer. Assign the NCCN resectability category: 1 = Resectable, 2 = Borderline Resectable, 3 = Locally Advanced / Unresectable. Reply in JSON with a short reasoning and the stage number.\n\nUse these NCCN criteria:\n<NCCN Guidelines, Pancreatic Adenocarcinoma, Version 1.2027, pages 39-40 (resectability criteria). Not included here: the text is copyrighted. Local_model.ipynb reads it from nccn_resectability.txt.>"
+}
