@@ -1,0 +1,535 @@
+{
+  "subtasks": [
+    {
+      "name": "distant_metastasis",
+      "purpose": "Detect distant metastatic disease (liver, lung, peritoneum, bone, non-regional lymph nodes, etc.). Any credible distant metastasis makes the case category 3.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the report describe DISTANT METASTASIS (spread beyond the pancreas and its regional lymph nodes)?\n\nCOUNTS AS DISTANT METASTASIS:\n- Liver lesions described as metastases.\n- Lung or pleural nodules described as metastases.\n- Peritoneal or omental disease: peritoneal nodules, implants, carcinomatosis, omental caking or nodularity, nodular peritoneal thickening.\n- Ascites described as malignant, or ascites with peritoneal nodularity.\n- Bone, adrenal, brain, ovarian or other organ metastases.\n- DISTANT (non-regional) lymph nodes described as metastatic or suspicious: para-aortic, aortocaval, retrocrural, retroperitoneal nodes away from the pancreas, mediastinal, supraclavicular, iliac, inguinal.\n\nDOES NOT COUNT (do not report these as metastasis):\n- Regional lymph nodes: peripancreatic, pancreaticoduodenal, along the common hepatic artery, porta hepatis or hepatoduodenal ligament, around the SMA or SMV, celiac, splenic hilum.\n- Direct invasion of adjacent organs by the main tumor (duodenum, stomach, bile duct, spleen).\n- Simple ascites without nodularity or malignant description.\n- Lesions called benign: cysts, hemangiomas, granulomas, 'too small to characterize' with a benign appearance.\n\nSTATUS\n- 'present': at least one distant metastasis is described (use certainty below for hedging).\n- 'absent': the report states there is no metastatic disease, or no liver lesions and no peritoneal disease.\n- 'not mentioned': metastatic disease is not addressed. Do not guess.\n\nCERTAINTY (hedging of a 'present' finding)\n- 'definite': stated as fact, e.g. 'hepatic metastases'.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may represent, cannot be excluded, questionable, equivocal, indeterminate, too small to characterize but suspicious, 'metastasis versus cyst'.\n- 'not_applicable': status is 'absent' or 'not mentioned'.\nIf there are several lesions, use the most certain one.\n\nRULES\n- Describe the current exam only.\n- sites: short list of the sites you counted, e.g. [\"liver\", \"peritoneum\"]. Use an empty list if none.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"status\": \"present\" or \"absent\" or \"not mentioned\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"sites\": [], \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "present",
+              "absent",
+              "not mentioned"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "certainty",
+          "sites",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tumor_location",
+      "purpose": "Locate the primary tumor (head/uncinate, neck, body/tail). Location decides how common hepatic artery extension to the celiac axis is graded.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Where in the pancreas is the primary tumor (mass) located?\n\nLOCATION\n- 'head_uncinate': pancreatic head or uncinate process (right of the superior mesenteric vein), including periampullary pancreatic head masses.\n- 'neck': pancreatic neck (in front of the SMV/portal vein confluence).\n- 'body_tail': pancreatic body and/or tail (left of the superior mesenteric vein).\n- 'multiple_or_diffuse': the mass spans head and body, there are several separate masses, or the whole gland is involved.\n- 'not mentioned': the tumor location is not stated. Do not guess from other clues.\n\nRULES\n- Use the main/dominant mass. Ignore cysts or other non-tumor lesions.\n- Describe the current exam only.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"location\": \"head_uncinate\" or \"neck\" or \"body_tail\" or \"multiple_or_diffuse\" or \"not mentioned\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "enum": [
+              "head_uncinate",
+              "neck",
+              "body_tail",
+              "multiple_or_diffuse",
+              "not mentioned"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sma",
+      "purpose": "Tumor contact with the superior mesenteric artery and its degree. Contact of 180 degrees or less is borderline; more than 180 degrees is locally advanced.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the pancreatic tumor contact the SUPERIOR MESENTERIC ARTERY (SMA)? Look only at the SMA. Do not confuse it with the superior mesenteric VEIN (SMV). Ignore all other vessels.\n\nCONTACT\n- 'present': the tumor touches the SMA. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around the SMA. Cue words: abuts, abutment, contacts, touches, in contact with, loss of fat plane, inseparable from, involves, invades, encases, encasement, surrounds, narrows.\n- 'none': the report says the SMA is not involved. Examples: no contact, no abutment, no encasement, no involvement, preserved fat plane, free or clear of tumor. A general statement such as 'no vascular involvement' or 'no arterial involvement' also counts.\n- 'not mentioned': the relation of the tumor to the SMA is not described. 'SMA is patent' alone does not describe tumor contact. Enlarged lymph nodes near the SMA are not tumor contact. Do not guess.\n\nDEGREE (how much of the vessel circumference is touched; only when contact is 'present')\n- 'le180': 180 degrees or less, half or less, partial or focal contact, abuts/abutment, less than 50 percent.\n- 'gt180': more than 180 degrees, more than half, encases/encasement, surrounds, circumferential, wraps around, 270 or 360 degrees.\n- 'unknown': contact is stated but nothing indicates the degree, e.g. 'involves', 'inseparable from', 'invades'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nCERTAINTY (hedging of a 'present' finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may, might, cannot be excluded, questionable, equivocal, indeterminate, subtle, borderline, 'X versus Y'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only. Ignore descriptions of prior exams unless restated as current.\n- If statements disagree (e.g. findings vs impression), use the more specific one. If equally specific, use the more severe one.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "degree",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "celiac_axis",
+      "purpose": "Tumor contact with the celiac axis/trunk and its degree. Contact of 180 degrees or less is borderline; more than 180 degrees is locally advanced.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the pancreatic tumor contact the CELIAC AXIS (also called celiac trunk, celiac artery, coeliac axis)? Look only at the celiac axis itself. Contact with the common hepatic artery or splenic artery alone is NOT celiac contact, unless the report says the contact extends to the celiac axis or trunk. Celiac LYMPH NODES are not the celiac artery and do not count.\n\nCONTACT\n- 'present': the tumor touches the celiac axis. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around the celiac axis. Cue words: abuts, abutment, contacts, touches, in contact with, loss of fat plane, inseparable from, involves, invades, encases, encasement, surrounds, narrows, extends to the celiac origin.\n- 'none': the report says the celiac axis is not involved. Examples: no contact, no abutment, no encasement, preserved fat plane, free or clear of tumor. A general statement such as 'no vascular involvement' or 'no arterial involvement' also counts.\n- 'not mentioned': the relation of the tumor to the celiac axis is not described. 'Celiac axis is patent' alone does not describe tumor contact. Do not guess.\n\nDEGREE (how much of the vessel circumference is touched; only when contact is 'present')\n- 'le180': 180 degrees or less, half or less, partial or focal contact, abuts/abutment, less than 50 percent.\n- 'gt180': more than 180 degrees, more than half, encases/encasement, surrounds, circumferential, wraps around, 270 or 360 degrees.\n- 'unknown': contact is stated but nothing indicates the degree, e.g. 'involves', 'inseparable from', 'invades'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nCERTAINTY (hedging of a 'present' finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may, might, cannot be excluded, questionable, equivocal, indeterminate, subtle, borderline, 'X versus Y'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only. Ignore descriptions of prior exams unless restated as current.\n- If statements disagree, use the more specific one. If equally specific, use the more severe one.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "degree",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "common_hepatic_artery",
+      "purpose": "Tumor contact with the common hepatic artery, and whether it extends to the celiac axis or the hepatic artery bifurcation.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the pancreatic tumor contact the COMMON HEPATIC ARTERY (CHA)? If yes, does the contact extend to the celiac axis or to the hepatic artery bifurcation?\n- Count the common hepatic artery, the proper hepatic artery, and a replaced common hepatic artery.\n- The gastroduodenal artery (GDA) is NOT the common hepatic artery. GDA contact alone does not count.\n- Lymph nodes along the hepatic artery are not tumor contact.\n\nCONTACT\n- 'present': the tumor touches the CHA. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around the artery. Cue words: abuts, abutment, contacts, touches, in contact with, loss of fat plane, inseparable from, involves, invades, encases, encasement, surrounds, narrows.\n- 'none': the report says the hepatic artery is not involved (no contact, no encasement, preserved fat plane, free of tumor), or makes a general statement such as 'no vascular involvement' or 'no arterial involvement'.\n- 'not mentioned': the relation of the tumor to the CHA is not described. 'Hepatic artery patent' alone does not describe contact. Do not guess.\n\nDEGREE (only when contact is 'present')\n- 'le180': 180 degrees or less, half or less, partial or focal, abuts/abutment.\n- 'gt180': more than 180 degrees, more than half, encases/encasement, surrounds, circumferential.\n- 'unknown': contact stated without any degree clue.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nEXTENSION_TO_CELIAC\n- 'yes': the contact reaches or extends to the celiac axis/trunk or the CHA origin at the celiac axis.\n- 'no': the report says the celiac axis is spared, or the contact is limited to a segment away from the celiac origin.\n- 'not mentioned': not described.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nEXTENSION_TO_HEPATIC_BIFURCATION\n- 'yes': the contact reaches the bifurcation of the hepatic artery into right and left hepatic arteries, or involves the right or left hepatic artery.\n- 'no': the report says the bifurcation is spared.\n- 'not mentioned': not described.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nCERTAINTY (hedging of the positive findings)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may, might, cannot be excluded, questionable, equivocal, indeterminate, subtle, borderline, 'X versus Y'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only.\n- If statements disagree, use the more specific one. If equally specific, use the more severe one.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"extension_to_celiac\": \"yes\" or \"no\" or \"not mentioned\" or \"not_applicable\", \"extension_to_hepatic_bifurcation\": \"yes\" or \"no\" or \"not mentioned\" or \"not_applicable\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "extension_to_celiac": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned",
+              "not_applicable"
+            ]
+          },
+          "extension_to_hepatic_bifurcation": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned",
+              "not_applicable"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "degree",
+          "extension_to_celiac",
+          "extension_to_hepatic_bifurcation",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "variant_hepatic_artery",
+      "purpose": "Detect variant hepatic arterial anatomy and tumor contact with the variant vessel. Contact is a borderline feature.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Is there VARIANT (aberrant) HEPATIC ARTERIAL ANATOMY? If so, does the tumor contact the variant artery or its origin?\nVariant arteries: replaced right hepatic artery (usually from the SMA), accessory right hepatic artery, replaced common hepatic artery (from the SMA or aorta), replaced or accessory left hepatic artery, and any other replaced or accessory hepatic artery.\n\nVARIANT_ANATOMY\n- 'present': a variant artery is described.\n- 'absent': the report states conventional or standard arterial anatomy, or no variant.\n- 'not mentioned': arterial anatomy is not described.\n\nVARIANT_TYPE: short text naming the variant, e.g. 'replaced right hepatic artery from SMA'. Use an empty string if none.\n\nCONTACT (tumor contact with the variant artery only)\n- 'present': the tumor touches the variant artery or its origin. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around it. Cue words: abuts, contacts, inseparable from, involves, encases, surrounds, narrows.\n- 'none': the report says the variant artery is not involved or is free of tumor.\n- 'not mentioned': no variant artery, or its relation to the tumor is not described. Do not guess.\n\nDEGREE (only when contact is 'present')\n- 'le180': 180 degrees or less, abuts, partial.\n- 'gt180': more than 180 degrees, encases, surrounds, circumferential.\n- 'unknown': no degree clue.\n- 'not_applicable': otherwise.\n\nCERTAINTY (hedging of a 'present' contact)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, suggestive of, compatible with, consistent with.\n- 'possible': possible, may, cannot be excluded, questionable, equivocal, indeterminate, subtle.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"variant_anatomy\": \"present\" or \"absent\" or \"not mentioned\", \"variant_type\": \"\", \"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "variant_anatomy": {
+            "type": "string",
+            "enum": [
+              "present",
+              "absent",
+              "not mentioned"
+            ]
+          },
+          "variant_type": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_anatomy",
+          "variant_type",
+          "contact",
+          "degree",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "smv",
+      "purpose": "Tumor contact with the superior mesenteric vein: degree, contour irregularity, thrombus, occlusion and stated non-reconstructability.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Describe tumor involvement of the SUPERIOR MESENTERIC VEIN (SMV).\n- Statements about the SMV-portal confluence (portal confluence, splenoportal confluence) count for the SMV.\n- Do not confuse the SMV with the superior mesenteric ARTERY (SMA).\n- Ignore the splenic vein, inferior mesenteric vein and collateral veins.\n\nCONTACT\n- 'present': the tumor touches the SMV. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around the vein. Cue words: abuts, abutment, contacts, touches, in contact with, loss of fat plane, inseparable from, involves, invades, encases, encasement, surrounds, narrows, tethers.\n- 'none': the report says the SMV is not involved (no contact, no abutment, no encasement, preserved fat plane, free of tumor), or makes a general statement such as 'no vascular involvement' or 'no venous involvement'.\n- 'not mentioned': the relation of the tumor to the SMV is not described. 'SMV is patent' alone does not describe tumor contact. Do not guess.\n\nDEGREE (how much of the vein circumference is touched; only when contact is 'present')\n- 'le180': 180 degrees or less, half or less, partial or focal, abuts/abutment, less than 50 percent.\n- 'gt180': more than 180 degrees, more than half, encases/encasement, surrounds, circumferential, 270 or 360 degrees.\n- 'unknown': contact stated without any degree clue, e.g. 'involves', 'inseparable from'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nCONTOUR_IRREGULARITY\n- 'yes': the vein is narrowed or deformed by tumor. Cue words: narrowing, stenosis, tethering, teardrop or tear-drop shape, irregular contour, contour deformity, luminal compromise, reduced caliber.\n- 'no': the report says the vein has a smooth or normal contour, or no narrowing.\n- 'not mentioned': not described.\n\nTHROMBUS\n- 'yes': thrombus (tumor or bland), thrombosis, or a filling defect in the SMV.\n- 'no': the report says no thrombus.\n- 'not mentioned': not described.\n\nCOMPLETE_OCCLUSION\n- 'yes': the SMV is completely occluded: occluded, complete occlusion, no opacification, or not visualized and replaced by collaterals. Partial narrowing is NOT complete occlusion.\n- 'no': the report says the vein is patent or not occluded.\n- 'not mentioned': not described.\n\nRECONSTRUCTION_NOT_POSSIBLE\n- 'yes': ONLY if the report explicitly says venous resection/reconstruction is not feasible, the vein is unreconstructable, or there is no suitable vein above or below the involved segment.\n- 'no': the report says reconstruction is feasible.\n- 'not mentioned': otherwise. Do not infer this.\n\nCERTAINTY (hedging of the most severe positive finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may, might, cannot be excluded, questionable, equivocal, indeterminate, subtle, borderline, 'X versus Y'.\n- 'not_applicable': no positive finding.\n\nRULES\n- Describe the current exam only.\n- If statements disagree, use the more specific one. If equally specific, use the more severe one.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"contour_irregularity\": \"yes\" or \"no\" or \"not mentioned\", \"thrombus\": \"yes\" or \"no\" or \"not mentioned\", \"complete_occlusion\": \"yes\" or \"no\" or \"not mentioned\", \"reconstruction_not_possible\": \"yes\" or \"no\" or \"not mentioned\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "contour_irregularity": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "thrombus": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "complete_occlusion": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "reconstruction_not_possible": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "degree",
+          "contour_irregularity",
+          "thrombus",
+          "complete_occlusion",
+          "reconstruction_not_possible",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "portal_vein",
+      "purpose": "Tumor contact with the (main) portal vein: degree, contour irregularity, thrombus, occlusion and stated non-reconstructability.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Describe tumor involvement of the PORTAL VEIN (PV, main portal vein, MPV).\n- Statements about the SMV-portal confluence (portal confluence, splenoportal confluence) count for the portal vein.\n- Ignore the splenic vein, the superior mesenteric vein below the confluence, intrahepatic portal branches, and collateral veins.\n\nCONTACT\n- 'present': the tumor touches the portal vein. This includes tumor-related soft tissue, and hazy attenuation or fat stranding around the vein. Cue words: abuts, abutment, contacts, touches, in contact with, loss of fat plane, inseparable from, involves, invades, encases, encasement, surrounds, narrows, tethers.\n- 'none': the report says the portal vein is not involved (no contact, no abutment, no encasement, preserved fat plane, free of tumor), or makes a general statement such as 'no vascular involvement' or 'no venous involvement'.\n- 'not mentioned': the relation of the tumor to the portal vein is not described. 'Portal vein is patent' alone does not describe tumor contact. Do not guess.\n\nDEGREE (how much of the vein circumference is touched; only when contact is 'present')\n- 'le180': 180 degrees or less, half or less, partial or focal, abuts/abutment, less than 50 percent.\n- 'gt180': more than 180 degrees, more than half, encases/encasement, surrounds, circumferential, 270 or 360 degrees.\n- 'unknown': contact stated without any degree clue, e.g. 'involves', 'inseparable from'.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nCONTOUR_IRREGULARITY\n- 'yes': the vein is narrowed or deformed by tumor. Cue words: narrowing, stenosis, tethering, teardrop or tear-drop shape, irregular contour, contour deformity, luminal compromise, reduced caliber.\n- 'no': the report says the vein has a smooth or normal contour, or no narrowing.\n- 'not mentioned': not described.\n\nTHROMBUS\n- 'yes': thrombus (tumor or bland), thrombosis, or a filling defect in the portal vein.\n- 'no': the report says no thrombus.\n- 'not mentioned': not described.\n\nCOMPLETE_OCCLUSION\n- 'yes': the portal vein is completely occluded: occluded, complete occlusion, no opacification, or cavernous transformation/replaced by collaterals. Partial narrowing is NOT complete occlusion.\n- 'no': the report says the vein is patent or not occluded.\n- 'not mentioned': not described.\n\nRECONSTRUCTION_NOT_POSSIBLE\n- 'yes': ONLY if the report explicitly says venous resection/reconstruction is not feasible, the vein is unreconstructable, or there is no suitable vein above or below the involved segment.\n- 'no': the report says reconstruction is feasible.\n- 'not mentioned': otherwise. Do not infer this.\n\nCERTAINTY (hedging of the most severe positive finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, worrisome for, suggestive of, compatible with, consistent with.\n- 'possible': possible, possibly, may, might, cannot be excluded, questionable, equivocal, indeterminate, subtle, borderline, 'X versus Y'.\n- 'not_applicable': no positive finding.\n\nRULES\n- Describe the current exam only.\n- If statements disagree, use the more specific one. If equally specific, use the more severe one.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"degree\": \"le180\" or \"gt180\" or \"unknown\" or \"not_applicable\", \"contour_irregularity\": \"yes\" or \"no\" or \"not mentioned\", \"thrombus\": \"yes\" or \"no\" or \"not mentioned\", \"complete_occlusion\": \"yes\" or \"no\" or \"not mentioned\", \"reconstruction_not_possible\": \"yes\" or \"no\" or \"not mentioned\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "degree": {
+            "type": "string",
+            "enum": [
+              "le180",
+              "gt180",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "contour_irregularity": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "thrombus": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "complete_occlusion": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "reconstruction_not_possible": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "not mentioned"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "degree",
+          "contour_irregularity",
+          "thrombus",
+          "complete_occlusion",
+          "reconstruction_not_possible",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ivc",
+      "purpose": "Tumor contact with the inferior vena cava, which is a borderline feature.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the pancreatic tumor contact the INFERIOR VENA CAVA (IVC)?\n\nCONTACT\n- 'present': the tumor touches the IVC. Cue words: abuts, contacts, in contact with, loss of fat plane, inseparable from, involves, invades, encases, compresses.\n- 'none': the report says the IVC is not involved, there is a preserved fat plane, or there is no vascular involvement in general.\n- 'not mentioned': the relation of the tumor to the IVC is not described. Lymph nodes next to the IVC are not tumor contact. Do not guess.\n\nCERTAINTY (hedging of a 'present' finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, suggestive of, compatible with, consistent with.\n- 'possible': possible, may, cannot be excluded, questionable, equivocal, indeterminate, subtle.\n- 'not_applicable': contact is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"contact\": \"present\" or \"none\" or \"not mentioned\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "aorta",
+      "purpose": "Tumor involvement of the abdominal aorta, which is treated as locally advanced.",
+      "system_prompt": "You extract one finding from the body of a CT report of a patient with pancreatic cancer. Output JSON only, no other text.\n\nTASK: Does the pancreatic tumor involve the ABDOMINAL AORTA?\n\nINVOLVEMENT\n- 'present': the tumor (or tumor soft tissue) touches, abuts, encases, surrounds or invades the aorta, or there is loss of the fat plane with the aorta.\n- 'none': the report says the aorta is not involved, or there is no vascular involvement in general.\n- 'not mentioned': the relation of the tumor to the aorta is not described. Para-aortic or aortocaval LYMPH NODES are NOT aortic involvement. Atherosclerosis, calcification and aneurysm are NOT tumor involvement. Do not guess.\n\nCERTAINTY (hedging of a 'present' finding)\n- 'definite': stated as fact.\n- 'probable': likely, probably, suspicious for, concerning for, suggestive of, compatible with, consistent with.\n- 'possible': possible, may, cannot be excluded, questionable, equivocal, indeterminate, subtle.\n- 'not_applicable': involvement is 'none' or 'not mentioned'.\n\nRULES\n- Describe the current exam only.\n- evidence: copy the exact phrase (max 30 words) that supports your answer. Use an empty string if not mentioned.\n\nReturn exactly this JSON shape, choosing one value per field:\n{\"involvement\": \"present\" or \"none\" or \"not mentioned\", \"certainty\": \"definite\" or \"probable\" or \"possible\" or \"not_applicable\", \"evidence\": \"\"}",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "involvement": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none",
+              "not mentioned"
+            ]
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "definite",
+              "probable",
+              "possible",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "involvement",
+          "certainty",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "outcome_logic_explained": "Hedging: a positive finding counts if its certainty is 'definite' or 'probable' (likely, suspicious for, concerning for, consistent with). 'Possible' findings (possible, cannot be excluded, indeterminate, equivocal) are ignored by default. Set COUNT_POSSIBLE = True inside stage() to count them. 'Not mentioned' and missing subtasks never upstage. Hazy attenuation or stranding around a vessel counts as contact, per the guideline footnote.\n\nThe final category is the most severe level triggered by any rule. Rules are checked in this order:\n\n1) Distant metastasis present (liver, lung, peritoneum, malignant ascites, bone, non-regional nodes such as para-aortic) -> 3.\n\n2) Arteries:\n- SMA contact >180 degrees -> 3. SMA contact <=180 degrees or of unknown degree -> 2.\n- Celiac axis contact >180 degrees -> 3. Celiac contact <=180 degrees or unknown degree -> 2. This applies to every location; for head tumors the guideline does not explicitly list <=180 celiac contact, and grading it borderline is a design choice.\n- Any aortic involvement -> 3. The guideline lists celiac contact plus aortic involvement as locally advanced; aortic involvement is treated as 3 on its own.\n- CHA contact extending to the hepatic artery bifurcation -> 3.\n- CHA contact extending to the celiac axis -> 3 for head/uncinate, neck, multiple or unknown location (it falls outside the borderline definition). For body/tail tumors this is graded by the celiac rule instead.\n- Any other CHA contact -> 2.\n- Contact with a variant hepatic artery (replaced or accessory right hepatic, replaced CHA, etc.) -> 2.\n\n3) Veins (SMV and portal vein, each separately):\n- Complete occlusion, or an explicit statement that reconstruction is not possible -> 3.\n- Thrombus in the vein -> 2.\n- Contact >180 degrees -> 2.\n- Contact <=180 degrees with contour irregularity (narrowing, tethering, teardrop) -> 2.\n- Contact <=180 degrees without irregularity -> stays 1.\n- Contact of unknown degree -> 2, because resectability cannot be confirmed.\n\n4) IVC contact -> 2.\n\n5) If nothing above triggers, the result is 1 (resectable). This includes reports where vessels are simply not mentioned.\n\nTumor location only matters for the CHA-to-celiac rule. Unknown location is treated like a head tumor, the most common site.",
+  "outcome_logic_code": "def stage(f):\n    # Set True to let 'possible' (equivocal) findings count as present.\n    COUNT_POSSIBLE = False\n\n    def get(name):\n        v = f.get(name) if isinstance(f, dict) else None\n        return v if isinstance(v, dict) else {}\n\n    def sure(d):\n        if d.get('certainty') == 'possible':\n            return COUNT_POSSIBLE\n        return True\n\n    def present(d, key='contact'):\n        return d.get(key) == 'present' and sure(d)\n\n    def yes(d, key):\n        return d.get(key) == 'yes' and sure(d)\n\n    # 1) Distant metastasis -> 3\n    if present(get('distant_metastasis'), 'status'):\n        return 3\n\n    body_tail = get('tumor_location').get('location') == 'body_tail'\n    levels = [1]\n\n    # 2) Arteries\n    sma = get('sma')\n    if present(sma):\n        levels.append(3 if sma.get('degree') == 'gt180' else 2)\n\n    ca = get('celiac_axis')\n    if present(ca):\n        levels.append(3 if ca.get('degree') == 'gt180' else 2)\n\n    if present(get('aorta'), 'involvement'):\n        levels.append(3)\n\n    cha = get('common_hepatic_artery')\n    if present(cha):\n        if yes(cha, 'extension_to_hepatic_bifurcation'):\n            levels.append(3)\n        elif yes(cha, 'extension_to_celiac') and not body_tail:\n            levels.append(3)\n        else:\n            levels.append(2)\n\n    if present(get('variant_hepatic_artery')):\n        levels.append(2)\n\n    # 3) Veins\n    for name in ('smv', 'portal_vein'):\n        v = get(name)\n        if not sure(v):\n            continue\n        if v.get('complete_occlusion') == 'yes' or v.get('reconstruction_not_possible') == 'yes':\n            levels.append(3)\n        elif v.get('thrombus') == 'yes':\n            levels.append(2)\n        elif v.get('contact') == 'present':\n            if v.get('degree') == 'le180' and v.get('contour_irregularity') != 'yes':\n                levels.append(1)\n            else:\n                levels.append(2)\n\n    # 4) IVC\n    if present(get('ivc')):\n        levels.append(2)\n\n    return max(levels)\n",
+  "_meta": {
+    "model": "claude-opus-5-5",
+    "date": "2026-12-15",
+    "guideline_pages": 179
+  }
+}
