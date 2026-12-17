@@ -145,7 +145,10 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--fields-from", default="", help="hand-built task whose answer fields to use (e.g. anaemia)")
     ap.add_argument("--n-practice", type=int, default=24)
+    ap.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"],
+                    help="Claude's thinking effort; lower is cheaper")
     args = ap.parse_args()
+    OC.EFFORT = args.effort
 
     guideline = Path(args.guideline).read_text(encoding="utf-8")
     client = anthropic.Anthropic()
@@ -203,6 +206,8 @@ def main():
     for d in report["disagree"][:5]:
         print("  disagree:", json.dumps(d, default=str)[:300])
     print(f"\nWrote tasks/generated/{args.name}/ and data/generated/{args.name}/dev.jsonl")
+    print(f"Claude usage: {OC.USAGE['calls']} calls, {OC.USAGE['input_tokens']} input + "
+          f"{OC.USAGE['output_tokens']} output tokens, estimated ${OC.cost_usd(OC.USAGE):.3f} (effort {OC.EFFORT})")
     print(f"Next: read tasks/generated/{args.name}/rules.py, set \"reviewed\": true in spec.json, then\n"
           f"  python run_eval.py --task generated:{args.name}")
 

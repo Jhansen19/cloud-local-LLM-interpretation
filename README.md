@@ -35,6 +35,7 @@ All reports are synthetic. No real patient data is used.
 | `metrics.py` | Accuracy with 95% CIs, precision, recall, specificity, F1, kappa, consistency, flag performance |
 | `failure_report.py` | Writes `results/<run>/failure_report.html`: where the local model fails and why |
 | `feedback.py` | Safety layer 3: privacy-safe error counts from private runs (counts only, fixed vocabulary) |
+| `compare_runs.py` | Before/after page for a feedback round: results, reports fixed and broken, McNemar test, instruction diff |
 | `compile_guideline.py`, `tasks/generated.py` | Claude turns a guideline into a task: steps, rules code, practice cases |
 
 ## Setup (Windows, once)
@@ -108,6 +109,10 @@ python run_eval.py --task anaemia                      # second guideline
 python run_eval.py --arms local_only,local_guideline,orchestrated,orchestrated_plain
 python feedback.py results/<run>                       # what would leave the machine
 python orchestrate_cloud.py --task anaemia --feedback results/<run>/feedback.json
+    # saves results/feedback_rounds/<task>_<time>/ (what was sent, instructions before/after, practice scores)
+    # and new instructions in prompts/<task>_steps_fb<time>.json; the old file is kept
+python run_eval.py --task anaemia --prompts prompts/anaemia_steps_fb<time>.json --arms orchestrated
+python compare_runs.py results/<before run> results/<after run> --round results/feedback_rounds/<task>_<time>
 python compile_guideline.py guideline/who_anaemia_summary.md --name anaemia_auto --fields-from anaemia
 ```
 Each run writes `results.html` (statistics), `failure_report.html` (where the model fails, in plain words, with

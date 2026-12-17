@@ -16,6 +16,17 @@ mistakes are sent to Claude.
 Needs Anthropic API access: ant auth login, or put ANTHROPIC_API_KEY in .env
 Writes prompts/<task>_steps_refined.json (KDIGO: prompts/steps_refined.json)
 and results/orchestration_log.jsonl
+
+With --feedback, each round is kept for a before/after comparison:
+    prompts/<task>_steps_fb<YYYYmmdd-HHMM>.json      the new instructions (old file untouched)
+    results/feedback_rounds/<task>_<YYYYmmdd-HHMM>/
+        feedback_sent.json      exactly the counts that were checked and sent
+        sent_to_claude/<step>.txt   the full text of every request to Claude
+        prompts_before.json, prompts_after.json
+        record.json             per step: practice accuracy before/after, kept or rejected
+Then test the new instructions and compare:
+    python run_eval.py --task <task> --prompts prompts/<task>_steps_fb<...>.json --arms orchestrated
+    python compare_runs.py results/<before run> results/<after run> --round results/feedback_rounds/<...>
 """
 from __future__ import annotations
 
@@ -34,6 +45,14 @@ import tasks
 
 HERE = Path(__file__).parent
 CLOUD_MODEL = "claude-opus-5-5"
+# USD per million tokens for CLOUD_MODEL (Anthropic list price, Dec 2026). Thinking is billed as output.
+PRICE_IN, PRICE_OUT = 4.00, 20.00
+EFFORT = "high"  # set by --effort; "medium" or "low" use fewer (thinking) tokens
+USAGE = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+
+
+def cost_usd(u: dict) -> float:
+    return u["input_tokens"] / 1e6 * PRICE_IN + u["output_tokens"] / 1e6 * PRICE_OUT
 
 # Load ANTHROPIC_API_KEY from .env (git-ignored) if python-dotenv is installed
 try:
@@ -71,13 +90,22 @@ def ask_claude(client, prompt: str, tag: str = "instructions", system: str = SYS
         model=CLOUD_MODEL,
         max_tokens=32000,
         thinking={"type": "adaptive"},
-        output_config={"effort": "high"},
+        output_config={"effort": EFFORT},
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
         system=system,
         messages=[{"role": "user", "content": prompt}],
     ) as stream:
         msg = stream.get_final_message()
+    u = msg.usage
+    used_in = (u.input_tokens or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0) \
+        + (getattr(u, "cache_read_input_tokens", 0) or 0)
+    USAGE["calls"] += 1
+    USAGE["input_tokens"] += used_in
+    USAGE["output_tokens"] += u.output_tokens or 0
+    print(f"    Claude call: {used_in} in, {u.output_tokens} out (incl. thinking), "
+          f"~${used_in / 1e6 * PRICE_IN + (u.output_tokens or 0) / 1e6 * PRICE_OUT:.3f}; "
+          f"running total ~${cost_usd(USAGE):.3f}")
     if msg.stop_reason == "refusal":
         raise RuntimeError("Claude declined the request")
     text = "".join(b.text for b in msg.content if b.type == "text")
@@ -171,12 +199,22 @@ def main():
     ap.add_argument("--target", type=float, default=0.9)
     ap.add_argument("--max-rounds", type=int, default=4)
     ap.add_argument("--out", default="")
+    ap.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"],
+                    help="Claude's thinking effort; lower is cheaper")
     args = ap.parse_args()
+    global EFFORT
+    EFFORT = args.effort
 
     task = tasks.load(args.task)
     start = Path(args.start or HERE / task.DEFAULT_PROMPTS)
-    out = Path(args.out or (HERE / "prompts" / ("steps_refined.json" if task.NAME == "kdigo"
-                                                  else f"{task.NAME}_steps_refined.json")))
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    safe_name = task.NAME.replace(":", "_")
+    if args.out:
+        out = Path(args.out)
+    elif args.feedback:  # a new file per round, so the instructions before it are kept
+        out = HERE / "prompts" / f"{safe_name}_steps_fb{stamp}.json"
+    else:
+        out = HERE / "prompts" / ("steps_refined.json" if task.NAME == "kdigo" else f"{safe_name}_steps_refined.json")
     client = anthropic.Anthropic()
     llm = P.Ollama(model=args.model, host=args.host)
     dev = P.load_cases("dev", task)
@@ -185,10 +223,21 @@ def main():
     log_path.parent.mkdir(exist_ok=True)
 
     fb = None
+    round_dir = None
+    record = None
     if args.feedback:
         fb = json.loads(Path(args.feedback).read_text(encoding="utf-8"))
         FB.assert_safe(fb, task)  # refuse to send anything but the fixed vocabulary and counts
         print(f"loaded privacy-checked feedback from {args.feedback}")
+        round_dir = HERE / "results" / "feedback_rounds" / f"{safe_name}_{stamp}"
+        (round_dir / "sent_to_claude").mkdir(parents=True, exist_ok=True)
+        (round_dir / "feedback_sent.json").write_text(json.dumps(fb, indent=2), encoding="utf-8")
+        (round_dir / "prompts_before.json").write_text(json.dumps(prompts, indent=2, ensure_ascii=False),
+                                                       encoding="utf-8")
+        record = {"task": task.NAME, "time": datetime.now().isoformat(timespec="seconds"),
+                  "cloud_model": CLOUD_MODEL, "local_model": args.model,
+                  "feedback_from": str(Path(args.feedback).parent), "prompts_before": str(start),
+                  "prompts_after": str(out), "n_practice": len(dev), "steps": {}}
 
     def log(**kw):
         with log_path.open("a", encoding="utf-8") as f:
@@ -203,14 +252,21 @@ def main():
             fs = fb["steps"].get(step, {})
             if not (fs.get("issues_first_try") or fs.get("issues_after_retries")):
                 print(f"[{step}] no self-check failures on the private run; kept as is")
+                record["steps"][step] = {"changed": False, "reason": "no self-check failures"}
                 continue
             base_acc, _ = evaluate_step(llm, task, prompts, step, dev)
-            cand = ask_claude(client, feedback_prompt(task, step, prompts[step]["instructions"], fs, fb))
+            request = feedback_prompt(task, step, prompts[step]["instructions"], fs, fb)
+            (round_dir / "sent_to_claude" / f"{step}.txt").write_text(request, encoding="utf-8")
+            cand = ask_claude(client, request)
             trial = dict(prompts, **{step: {"instructions": cand}})
             new_acc, _ = evaluate_step(llm, task, trial, step, dev)
             keep = new_acc >= base_acc
             print(f"[{step}] feedback revision: practice {base_acc:.0%} -> {new_acc:.0%}: {'kept' if keep else 'rejected'}")
             log(step=step, mode="feedback", base_acc=base_acc, new_acc=new_acc, kept=keep, instructions=cand)
+            record["steps"][step] = {"changed": keep, "practice_before": base_acc, "practice_after": new_acc,
+                                     "kept": keep, "issues_first_try": fs.get("issues_first_try", {}),
+                                     "issues_after_retries": fs.get("issues_after_retries", {}),
+                                     "proposed_instructions": cand}
             if keep:
                 prompts[step] = {"instructions": cand, "practice_accuracy": new_acc, "from_feedback": True}
             continue
@@ -234,6 +290,18 @@ def main():
                         + (", using privacy-safe feedback counts from a private run." if fb else "."))
     out.write_text(json.dumps(prompts, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {out}")
+    print(f"Claude usage: {USAGE['calls']} calls, {USAGE['input_tokens']} input + {USAGE['output_tokens']} output tokens, "
+          f"estimated ${cost_usd(USAGE):.3f} (effort {EFFORT})")
+    if round_dir is not None:
+        (round_dir / "prompts_after.json").write_text(json.dumps(prompts, indent=2, ensure_ascii=False),
+                                                      encoding="utf-8")
+        record["claude_usage"] = {**USAGE, "effort": EFFORT, "est_cost_usd": round(cost_usd(USAGE), 4)}
+        (round_dir / "record.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"round record:   {round_dir}")
+        print("next: test the new instructions, then compare before and after:")
+        print(f"  python run_eval.py --task {args.task} --prompts {out.relative_to(HERE) if out.is_relative_to(HERE) else out}"
+              f" --arms orchestrated")
+        print(f"  python compare_runs.py results/<before run> results/<after run> --round {round_dir.relative_to(HERE)}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,43 @@
+{
+  "task": "anaemia",
+  "time": "2026-12-17T21:10:29",
+  "cloud_model": "claude-opus-5-5",
+  "local_model": "medgemma:4b",
+  "feedback_from": "results\\anaemia_medgemma_4b_test_anaemia_steps_v0",
+  "prompts_before": "C:\\Users\\jnthn\\Documents\\claude-projects\\scifbar\\cloud-local-LLM-interpretation\\prompts\\anaemia_steps_v0.json",
+  "prompts_after": "C:\\Users\\jnthn\\Documents\\claude-projects\\scifbar\\cloud-local-LLM-interpretation\\prompts\\anaemia_steps_fb20261217-2110.json",
+  "n_practice": 30,
+  "steps": {
+    "patient": {
+      "changed": true,
+      "practice_before": 0.9666666666666667,
+      "practice_after": 0.9666666666666667,
+      "kept": true,
+      "issues_first_try": {
+        "evidence_not_in_report": 5,
+        "number_not_in_evidence": 10
+      },
+      "issues_after_retries": {
+        "number_not_in_evidence": 10
+      },
+      "proposed_instructions": "Read the report below and return facts about the person.\n\nRules:\n- age_value and age_unit: the age as written. \"18 months\" gives age_value 18, age_unit \"months\". \"54 years\", \"54 y\", \"54-year-old\" give age_value 54, age_unit \"years\". Do not convert months to years.\n- sex: \"female\" or \"male\". \"F\", \"woman\", \"girl\", \"she\" mean female. \"M\", \"man\", \"boy\", \"he\" mean male.\n- pregnant: true only if the report says the person is pregnant now (for example \"Pregnant\", \"weeks gestation\", \"Gestation:\", \"GA 22+3\", \"22/40\"). \"G2P1\" alone does NOT mean pregnant now. Otherwise false.\n- gestational_weeks: if pregnant, the number of completed weeks, as written in the report.\n  - \"22+3 weeks\" gives 22. \"31 weeks gestation\" gives 31. \"22/40\" gives 22. \"22w3d\" gives 22.\n  - NEVER calculate weeks from dates (LMP, EDD, due date, or any date). If no week number is written, use null.\n  - If not pregnant, use null.\n- Ignore lab values (haemoglobin, g/L, mmol/L), older results, and dates when reading age and weeks.\n- evidence: copy the exact words from the report that show the age. The age_value number must appear in this text.\n- pregnancy_evidence: if pregnant, copy ONE short piece of text exactly as it appears in the report, letter for letter. It must show the pregnancy and contain the gestational_weeks number (for example, if the report says \"Gestation: 22+3\", copy \"Gestation: 22+3\").\n  - Do not rephrase. Do not join words from different places.\n  - If gestational_weeks is null, copy the exact words that show the pregnancy.\n  - If not pregnant, use null.\n- Before answering, check two things: each quote is copied exactly from the report, and each number you return appears inside its quote.\nReturn only the JSON."
+    },
+    "haemoglobin": {
+      "changed": false,
+      "practice_before": 0.8666666666666667,
+      "practice_after": 0.5,
+      "kept": false,
+      "issues_first_try": {
+        "unparsed_json": 6,
+        "number_not_in_evidence": 5,
+        "evidence_not_in_report": 7
+      },
+      "issues_after_retries": {
+        "number_not_in_evidence": 5,
+        "evidence_not_in_report": 5,
+        "unparsed_json": 5
+      },
+      "proposed_instructions": "Find every HAEMOGLOBIN result in the report below and list each one.\n\nHaemoglobin may be written as Haemoglobin, Hemoglobin, Hb or Haemoglobin (Hb).\n\nFor each result return:\n- date: the date of that sample as YYYY-MM-DD. Dates like 04.03.2026 are day.month.year, so they become 2026-03-04. \"4 Mar 2026\" becomes 2026-03-04. Use the sample date, not the date the report was printed.\n- value: the number exactly as written (for example 117, 11.7 or 7.3).\n- unit: \"g/L\", \"g/dL\" or \"mmol/L\", exactly as written next to the value.\n- evidence: a short piece of text copied exactly from the report that shows this result.\n\nRules for value and unit:\n- Never convert units. If the report says 11.7 g/dL, return 11.7 and \"g/dL\", not 117 and \"g/L\".\n- Never move the decimal point or round the number.\n\nRules for evidence:\n- Copy the text character for character. Do not rewrite, shorten words or fix spelling.\n- Do NOT change the date inside the evidence. If the report says 04.03.2026 or 4 Mar 2026, the evidence keeps it that way. Only the \"date\" field uses YYYY-MM-DD.\n- The evidence MUST contain the exact number you put in \"value\" (for example \"Hb 11.7 g/dL\").\n- Keep the evidence short (under 150 characters) and on one line. Do not include line breaks or double quote characters (\").\n- In a table or list with several dates, copy the row or cell that holds the number (for example \"Hb 11.7 10.9 g/dL\"). Do not copy only the header row with the dates.\n- If you cannot find the exact text in the report, do not list that result.\n\nDo NOT include:\n- MCHC or MCH (they contain the word haemoglobin in their full name but are different tests; MCHC is often around 300-360 g/L),\n- HbA1c (a diabetes test),\n- haematocrit, ferritin, or any other test,\n- reference ranges or targets such as \"normal 120-160 g/L\", \"Hb < 110 g/L in pregnancy\" or \"target above 100 g/L\". These are not measured results. In pregnancy reports, list only the measured values.\n\nList every haemoglobin result, including older ones. Each date and value is a separate result.\n\nIf the report has no haemoglobin result, return exactly:\n{\"results\": []}\n\nExample output:\n{\"results\": [{\"date\": \"2026-03-04\", \"value\": 11.7, \"unit\": \"g/dL\", \"evidence\": \"04.03.2026 Hb 11.7 g/dL\"}]}\n\nReturn only the JSON. Do not add any comments or text before or after it."
+    }
+  }
+}

@@ -57,7 +57,7 @@ def main():
     prompts = P.load_prompts(prompts_path)
     llm = P.make_backend(args.backend, args.model, args.host, task)
     model_tag = "mock" if args.backend == "mock" else args.model.replace("/", "_").replace(":", "_")
-    tag = args.tag or f"{task.NAME}_{model_tag}_{args.split}_{prompts_path.stem}"
+    tag = args.tag or f"{task.NAME.replace(':', '_')}_{model_tag}_{args.split}_{prompts_path.stem}"
     out_dir = HERE / "results" / tag
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_path = out_dir / "raw.jsonl"

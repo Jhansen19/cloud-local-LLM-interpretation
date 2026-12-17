@@ -1,0 +1,147 @@
+You wrote instructions for one reading step of a guideline pipeline. The local model has now run them
+on PRIVATE reports that you cannot see. All you get is a privacy-safe summary: counts of self-check failures,
+broken down by report-format features that were computed on the private machine. There is no answer key for
+these reports, so the counts show where the model is unsure or makes up evidence, not every mistake.
+
+Step: patient
+Purpose: Read age (value and unit as written), sex, whether pregnant, and completed weeks of gestation.
+JSON schema (enforced): {"type": "object", "properties": {"age_value": {"type": "integer"}, "age_unit": {"type": "string", "enum": ["months", "years"]}, "sex": {"type": "string", "enum": ["female", "male"]}, "pregnant": {"type": "boolean"}, "gestational_weeks": {"type": ["integer", "null"]}, "evidence": {"type": "string", "maxLength": 300}, "pregnancy_evidence": {"type": ["string", "null"], "maxLength": 200}}, "required": ["age_value", "age_unit", "sex", "pregnant", "gestational_weeks", "evidence", "pregnancy_evidence"]}
+
+<current_instructions>
+Read the report below and return facts about the person.
+
+Rules:
+- age_value and age_unit: the age as written. "18 months" gives age_value 18, age_unit "months". "54 years", "54 y", "54-year-old" give age_value 54, age_unit "years". Do not convert months to years.
+- sex: "female" or "male". "F", "woman", "girl", "she" mean female. "M", "man", "boy", "he" mean male.
+- pregnant: true only if the report says the person is pregnant (for example "Pregnant", "weeks gestation", "Gestation:", "G2P1"). Otherwise false.
+- gestational_weeks: if pregnant, the number of completed weeks. "22+3 weeks" gives 22. "31 weeks gestation" gives 31. If not pregnant, null.
+- evidence: copy the exact words from the report that show the age.
+- pregnancy_evidence: if pregnant, copy the exact words that show the pregnancy and the weeks (for example "Pregnant, 22 weeks"); otherwise null.
+Return only the JSON.
+</current_instructions>
+
+What the issue codes mean:
+{
+  "number_not_in_evidence": "a returned number does not appear in its own evidence",
+  "evidence_not_in_report": "the evidence text is not in the report (made-up quote)"
+}
+
+Self-check summary for this step (counts only):
+{
+  "runs": 250,
+  "retried": 15,
+  "issues_first_try": {
+    "evidence_not_in_report": 5,
+    "number_not_in_evidence": 10
+  },
+  "issues_after_retries": {
+    "number_not_in_evidence": 10
+  },
+  "by_feature": [
+    {
+      "feature": "age in months",
+      "value": "no",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 210
+    },
+    {
+      "feature": "age in months",
+      "value": "no",
+      "issue": "number_not_in_evidence",
+      "count": 10,
+      "of_runs": 210
+    },
+    {
+      "feature": "date style",
+      "value": "day.month.year",
+      "issue": "number_not_in_evidence",
+      "count": 10,
+      "of_runs": 120
+    },
+    {
+      "feature": "date style",
+      "value": "written month",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 85
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "g/L",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 130
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "g/L",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 130
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "mmol/L",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 45
+    },
+    {
+      "feature": "layout",
+      "value": "prose",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 155
+    },
+    {
+      "feature": "layout",
+      "value": "prose",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 155
+    },
+    {
+      "feature": "layout",
+      "value": "table or list",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 95
+    },
+    {
+      "feature": "older results listed",
+      "value": "no",
+      "issue": "number_not_in_evidence",
+      "count": 10,
+      "of_runs": 110
+    },
+    {
+      "feature": "older results listed",
+      "value": "yes",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 140
+    },
+    {
+      "feature": "pregnancy mentioned",
+      "value": "yes",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 95
+    },
+    {
+      "feature": "pregnancy mentioned",
+      "value": "yes",
+      "issue": "number_not_in_evidence",
+      "count": 10,
+      "of_runs": 95
+    }
+  ]
+}
+
+Runs disagreeing per answer field, over all steps: {}
+
+Work out which kinds of report the instructions handle badly (look for a feature value with a much higher
+failure share than overall), and revise the instructions to handle them explicitly. Do not remove rules that
+work. Say briefly what you changed and why, then give the full revised instructions inside
+<instructions></instructions>.
