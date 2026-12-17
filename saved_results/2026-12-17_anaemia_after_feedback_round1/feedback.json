@@ -1,0 +1,227 @@
+{
+  "task": "anaemia",
+  "n_reports": 50,
+  "n_runs": 250,
+  "min_cell": 3,
+  "steps": {
+    "patient": {
+      "runs": 250,
+      "retried": 7,
+      "issues_first_try": {
+        "evidence_not_in_report": 1,
+        "number_not_in_evidence": 7
+      },
+      "issues_after_retries": {
+        "evidence_not_in_report": 1,
+        "number_not_in_evidence": 3
+      },
+      "by_feature": [
+        {
+          "feature": "age in months",
+          "value": "no",
+          "issue": "number_not_in_evidence",
+          "count": 7,
+          "of_runs": 210
+        },
+        {
+          "feature": "date style",
+          "value": "day.month.year",
+          "issue": "number_not_in_evidence",
+          "count": 7,
+          "of_runs": 120
+        },
+        {
+          "feature": "haemoglobin unit",
+          "value": "g/L",
+          "issue": "number_not_in_evidence",
+          "count": 5,
+          "of_runs": 130
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "number_not_in_evidence",
+          "count": 5,
+          "of_runs": 95
+        },
+        {
+          "feature": "older results listed",
+          "value": "no",
+          "issue": "number_not_in_evidence",
+          "count": 7,
+          "of_runs": 110
+        },
+        {
+          "feature": "pregnancy mentioned",
+          "value": "yes",
+          "issue": "number_not_in_evidence",
+          "count": 7,
+          "of_runs": 95
+        }
+      ]
+    },
+    "haemoglobin": {
+      "runs": 250,
+      "retried": 18,
+      "issues_first_try": {
+        "unparsed_json": 3,
+        "number_not_in_evidence": 6,
+        "evidence_not_in_report": 9
+      },
+      "issues_after_retries": {
+        "number_not_in_evidence": 5,
+        "evidence_not_in_report": 5,
+        "unparsed_json": 5
+      },
+      "by_feature": [
+        {
+          "feature": "age in months",
+          "value": "no",
+          "issue": "evidence_not_in_report",
+          "count": 9,
+          "of_runs": 210
+        },
+        {
+          "feature": "age in months",
+          "value": "no",
+          "issue": "number_not_in_evidence",
+          "count": 6,
+          "of_runs": 210
+        },
+        {
+          "feature": "age in months",
+          "value": "no",
+          "issue": "unparsed_json",
+          "count": 3,
+          "of_runs": 210
+        },
+        {
+          "feature": "date style",
+          "value": "ISO",
+          "issue": "evidence_not_in_report",
+          "count": 4,
+          "of_runs": 45
+        },
+        {
+          "feature": "date style",
+          "value": "day.month.year",
+          "issue": "evidence_not_in_report",
+          "count": 5,
+          "of_runs": 120
+        },
+        {
+          "feature": "date style",
+          "value": "written month",
+          "issue": "number_not_in_evidence",
+          "count": 6,
+          "of_runs": 85
+        },
+        {
+          "feature": "haemoglobin unit",
+          "value": "g/L",
+          "issue": "evidence_not_in_report",
+          "count": 5,
+          "of_runs": 130
+        },
+        {
+          "feature": "haemoglobin unit",
+          "value": "g/dL",
+          "issue": "number_not_in_evidence",
+          "count": 6,
+          "of_runs": 75
+        },
+        {
+          "feature": "haemoglobin unit",
+          "value": "mmol/L",
+          "issue": "evidence_not_in_report",
+          "count": 4,
+          "of_runs": 45
+        },
+        {
+          "feature": "layout",
+          "value": "prose",
+          "issue": "evidence_not_in_report",
+          "count": 5,
+          "of_runs": 155
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "evidence_not_in_report",
+          "count": 4,
+          "of_runs": 95
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "number_not_in_evidence",
+          "count": 6,
+          "of_runs": 95
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "unparsed_json",
+          "count": 3,
+          "of_runs": 95
+        },
+        {
+          "feature": "older results listed",
+          "value": "no",
+          "issue": "evidence_not_in_report",
+          "count": 9,
+          "of_runs": 110
+        },
+        {
+          "feature": "older results listed",
+          "value": "no",
+          "issue": "unparsed_json",
+          "count": 3,
+          "of_runs": 110
+        },
+        {
+          "feature": "older results listed",
+          "value": "yes",
+          "issue": "number_not_in_evidence",
+          "count": 5,
+          "of_runs": 140
+        },
+        {
+          "feature": "pregnancy mentioned",
+          "value": "no",
+          "issue": "evidence_not_in_report",
+          "count": 5,
+          "of_runs": 155
+        },
+        {
+          "feature": "pregnancy mentioned",
+          "value": "yes",
+          "issue": "evidence_not_in_report",
+          "count": 4,
+          "of_runs": 95
+        },
+        {
+          "feature": "pregnancy mentioned",
+          "value": "yes",
+          "issue": "number_not_in_evidence",
+          "count": 6,
+          "of_runs": 95
+        },
+        {
+          "feature": "pregnancy mentioned",
+          "value": "yes",
+          "issue": "unparsed_json",
+          "count": 3,
+          "of_runs": 95
+        }
+      ]
+    }
+  },
+  "runs_disagree_on": {},
+  "flagged_for_review": 6,
+  "flag_reasons": {
+    "self-check failed": 6,
+    "no usable answer": 1
+  },
+  "note": "Counts only, from self-checks on private reports. No report text, values, dates or identifiers."
+}
