@@ -1,0 +1,604 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Where the local model fails – KDIGO kidney staging</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1150px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.45}
+table{border-collapse:collapse;margin:.5rem 0 1.2rem} td,th{border:1px solid #ddd;padding:.3rem .55rem;text-align:left;vertical-align:top}
+.bar{background:#eee;width:120px;height:9px;display:inline-block;margin-right:.4rem} .bar span{display:block;height:9px}
+mark{background:#ffe08a} pre{white-space:pre-wrap;font-size:.78rem;margin:0} .note{color:#666;font-size:.9rem}
+.ex{border:1px solid #ddd;padding:.6rem;margin:.6rem 0} .cols{display:grid;grid-template-columns:3fr 2fr;gap:1rem;margin-top:.4rem}
+h5{margin:.3rem 0}
+</style></head><body>
+<h1>Where the local model fails – KDIGO kidney staging</h1>
+<p class=note>50 made-up reports. Built from <code>raw.jsonl</code> in this folder. Report text stays on this computer.</p>
+<h2>1. In plain words</h2><ul><li><b>creatinine</b> step: <b>listed an extra result (e.g. urine creatinine or eGFR)</b> in 50 of 250 runs (20%). It happens mostly when <i>urine ratio given as</i> is <i>separate albumin and creatinine</i>: 30 of 55 such runs (55%, against 20% overall).</li><li><b>creatinine</b> step: <b>missed a result (or wrong date)</b> in 5 of 250 runs (2%). It happens mostly when <i>date style</i> is <i>written month</i>: 5 of 60 such runs (8%, against 2% overall).</li><li><b>albuminuria</b> step: <b>listed an extra result (e.g. serum albumin)</b> in 23 of 250 runs (9%). It happens mostly when <i>date style</i> is <i>day.month.year</i>: 23 of 85 such runs (27%, against 9% overall).</li><li><b>albuminuria</b> step: <b>missed a result (or wrong date)</b> in 23 of 250 runs (9%). It happens mostly when <i>date style</i> is <i>day.month.year</i>: 23 of 85 such runs (27%, against 9% overall).</li><li><b>albuminuria</b> step: <b>left albumin or creatinine empty</b> in 9 of 250 runs (4%). It happens mostly when <i>layout</i> is <i>table or list</i>: 9 of 135 such runs (7%, against 4% overall).</li><li>Local model alone: answered <b>A2</b> where the answer was <b>A1</b> (Albuminuria category (A)) in 22 case(s).</li><li>Local model alone: answered <b>CKD</b> where the answer was <b>possible CKD (repeat test)</b> (CKD status (3-month rule)) in 10 case(s).</li><li>Local model + full guideline: answered <b>A2</b> where the answer was <b>A1</b> (Albuminuria category (A)) in 21 case(s).</li><li>Local model + full guideline: answered <b>CKD</b> where the answer was <b>possible CKD (repeat test)</b> (CKD status (3-month rule)) in 11 case(s).</li><li>Local model + cloud-written steps + safety checks: answered <b>None</b> where the answer was <b>G4</b> (GFR category (G)) in 1 case(s).</li><li>Local model + cloud-written steps + safety checks: answered <b>None</b> where the answer was <b>A1</b> (Albuminuria category (A)) in 1 case(s).</li><li>Local model + cloud-written steps (no checks): answered <b>None</b> where the answer was <b>A1</b> (Albuminuria category (A)) in 3 case(s).</li><li>Local model + cloud-written steps (no checks): answered <b>None</b> where the answer was <b>G2</b> (GFR category (G)) in 2 case(s).</li></ul><p>The <b>needs-a-human flag</b> caught 2 of 2 wrong final answers, and sent 7 of 48 correct answers to a human unnecessarily.</p><h2>2. Reading mistakes per step – Local model + cloud-written steps + safety checks</h2><table><tr><th>Step</th><th>Runs</th><th>Runs fully right</th><th>Mistake</th><th>Runs with it</th></tr><tr><td rowspan=1>patient</td><td rowspan=1>250</td><td rowspan=1>100%</td><td>none</td><td>0 (0%)</td></tr><tr><td rowspan=2>creatinine</td><td rowspan=2>250</td><td rowspan=2>80%</td><td>listed an extra result (e.g. urine creatinine or eGFR)</td><td>50 (20%)</td></tr><tr><td>missed a result (or wrong date)</td><td>5 (2%)</td></tr><tr><td rowspan=5>albuminuria</td><td rowspan=5>250</td><td rowspan=5>84%</td><td>listed an extra result (e.g. serum albumin)</td><td>23 (9%)</td></tr><tr><td>missed a result (or wrong date)</td><td>23 (9%)</td></tr><tr><td>left albumin or creatinine empty</td><td>9 (4%)</td></tr><tr><td>wrong value</td><td>6 (2%)</td></tr><tr><td>no usable answer</td><td>1 (0%)</td></tr></table><h3>Share of runs with a mistake, by kind of report</h3><p class=note>A step that fails much more on one kind of report shows what the model does not understand.</p><details><summary><b>patient</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr></table></details><details><summary><b>creatinine</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:11%;background:#c0392b'></span></div>11%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:25%;background:#c0392b'></span></div>25%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:14%;background:#c0392b'></span></div>14%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:24%;background:#c0392b'></span></div>24%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:25%;background:#c0392b'></span></div>25%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:22%;background:#c0392b'></span></div>22%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:19%;background:#c0392b'></span></div>19%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:23%;background:#c0392b'></span></div>23%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:17%;background:#c0392b'></span></div>17%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:5%;background:#c0392b'></span></div>5%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:55%;background:#c0392b'></span></div>55%</td></tr></table></details><details><summary><b>albuminuria</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:17%;background:#c0392b'></span></div>17%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:15%;background:#c0392b'></span></div>15%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:6%;background:#c0392b'></span></div>6%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:36%;background:#c0392b'></span></div>36%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:3%;background:#c0392b'></span></div>3%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:5%;background:#c0392b'></span></div>5%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:24%;background:#c0392b'></span></div>24%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:18%;background:#c0392b'></span></div>18%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:8%;background:#c0392b'></span></div>8%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:15%;background:#c0392b'></span></div>15%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:29%;background:#c0392b'></span></div>29%</td></tr></table></details><h2>2. Reading mistakes per step – Local model + cloud-written steps (no checks)</h2><table><tr><th>Step</th><th>Runs</th><th>Runs fully right</th><th>Mistake</th><th>Runs with it</th></tr><tr><td rowspan=1>patient</td><td rowspan=1>250</td><td rowspan=1>100%</td><td>none</td><td>0 (0%)</td></tr><tr><td rowspan=1>creatinine</td><td rowspan=1>250</td><td rowspan=1>67%</td><td>listed an extra result (e.g. urine creatinine or eGFR)</td><td>82 (33%)</td></tr><tr><td rowspan=4>albuminuria</td><td rowspan=4>250</td><td rowspan=4>80%</td><td>listed an extra result (e.g. serum albumin)</td><td>21 (8%)</td></tr><tr><td>left albumin or creatinine empty</td><td>20 (8%)</td></tr><tr><td>wrong value</td><td>13 (5%)</td></tr><tr><td>missed a result (or wrong date)</td><td>10 (4%)</td></tr></table><h3>Share of runs with a mistake, by kind of report</h3><p class=note>A step that fails much more on one kind of report shows what the model does not understand.</p><details><summary><b>patient</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr></table></details><details><summary><b>creatinine</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:14%;background:#c0392b'></span></div>14%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:43%;background:#c0392b'></span></div>43%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:27%;background:#c0392b'></span></div>27%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:29%;background:#c0392b'></span></div>29%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:48%;background:#c0392b'></span></div>48%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:28%;background:#c0392b'></span></div>28%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:37%;background:#c0392b'></span></div>37%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:20%;background:#c0392b'></span></div>20%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:35%;background:#c0392b'></span></div>35%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:22%;background:#c0392b'></span></div>22%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:21%;background:#c0392b'></span></div>21%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:73%;background:#c0392b'></span></div>73%</td></tr></table></details><details><summary><b>albuminuria</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>creatinine unit</td><td>mg/dL</td><td>90</td><td><div class=bar><span style='width:17%;background:#c0392b'></span></div>17%</td></tr><tr><td>creatinine unit</td><td>umol/L</td><td>160</td><td><div class=bar><span style='width:22%;background:#c0392b'></span></div>22%</td></tr><tr><td>date style</td><td>ISO</td><td>105</td><td><div class=bar><span style='width:8%;background:#c0392b'></span></div>8%</td></tr><tr><td>date style</td><td>day.month.year</td><td>85</td><td><div class=bar><span style='width:45%;background:#c0392b'></span></div>45%</td></tr><tr><td>date style</td><td>written month</td><td>60</td><td><div class=bar><span style='width:8%;background:#c0392b'></span></div>8%</td></tr><tr><td>layout</td><td>prose</td><td>115</td><td><div class=bar><span style='width:13%;background:#c0392b'></span></div>13%</td></tr><tr><td>layout</td><td>table or list</td><td>135</td><td><div class=bar><span style='width:27%;background:#c0392b'></span></div>27%</td></tr><tr><td>older results listed</td><td>no</td><td>35</td><td><div class=bar><span style='width:14%;background:#c0392b'></span></div>14%</td></tr><tr><td>older results listed</td><td>yes</td><td>215</td><td><div class=bar><span style='width:21%;background:#c0392b'></span></div>21%</td></tr><tr><td>urine ratio given as</td><td>mg/g</td><td>90</td><td><div class=bar><span style='width:31%;background:#c0392b'></span></div>31%</td></tr><tr><td>urine ratio given as</td><td>mg/mmol</td><td>105</td><td><div class=bar><span style='width:10%;background:#c0392b'></span></div>10%</td></tr><tr><td>urine ratio given as</td><td>separate albumin and creatinine</td><td>55</td><td><div class=bar><span style='width:24%;background:#c0392b'></span></div>24%</td></tr></table></details><h2>3. Confused final answers</h2><h4>Local model alone</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>Albuminuria category (A)</td><td>A1</td><td>A2</td><td>22</td></tr><tr><td>CKD status (3-month rule)</td><td>possible CKD (repeat test)</td><td>CKD</td><td>10</td></tr><tr><td>CKD status (3-month rule)</td><td>no CKD</td><td>CKD</td><td>7</td></tr><tr><td>Albuminuria category (A)</td><td>A2</td><td>A3</td><td>5</td></tr><tr><td>GFR category (G)</td><td>G4</td><td>G3a</td><td>4</td></tr><tr><td>GFR category (G)</td><td>G4</td><td>G3b</td><td>4</td></tr><tr><td>GFR category (G)</td><td>G3b</td><td>G3a</td><td>4</td></tr><tr><td>Albuminuria category (A)</td><td>A3</td><td>A2</td><td>4</td></tr></table><h4>Local model + full guideline</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>Albuminuria category (A)</td><td>A1</td><td>A2</td><td>21</td></tr><tr><td>CKD status (3-month rule)</td><td>possible CKD (repeat test)</td><td>CKD</td><td>11</td></tr><tr><td>CKD status (3-month rule)</td><td>no CKD</td><td>CKD</td><td>8</td></tr><tr><td>Albuminuria category (A)</td><td>A3</td><td>A2</td><td>5</td></tr><tr><td>GFR category (G)</td><td>G3a</td><td>G3b</td><td>5</td></tr><tr><td>GFR category (G)</td><td>G3b</td><td>G4</td><td>4</td></tr><tr><td>Albuminuria category (A)</td><td>A2</td><td>A3</td><td>4</td></tr><tr><td>GFR category (G)</td><td>G1</td><td>G2</td><td>3</td></tr></table><h4>Local model + cloud-written steps + safety checks</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>GFR category (G)</td><td>G4</td><td>None</td><td>1</td></tr><tr><td>Albuminuria category (A)</td><td>A1</td><td>None</td><td>1</td></tr><tr><td>CKD status (3-month rule)</td><td>CKD</td><td>None</td><td>1</td></tr><tr><td>CKD status (3-month rule)</td><td>CKD</td><td>possible CKD (repeat test)</td><td>1</td></tr></table><h4>Local model + cloud-written steps (no checks)</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>Albuminuria category (A)</td><td>A1</td><td>None</td><td>3</td></tr><tr><td>GFR category (G)</td><td>G2</td><td>None</td><td>2</td></tr><tr><td>CKD status (3-month rule)</td><td>no CKD</td><td>None</td><td>2</td></tr><tr><td>GFR category (G)</td><td>G3b</td><td>None</td><td>1</td></tr><tr><td>CKD status (3-month rule)</td><td>CKD</td><td>None</td><td>1</td></tr><tr><td>Albuminuria category (A)</td><td>A2</td><td>A3</td><td>1</td></tr><tr><td>GFR category (G)</td><td>G3a</td><td>None</td><td>1</td></tr><tr><td>Albuminuria category (A)</td><td>A2</td><td>None</td><td>1</td></tr></table><h2>4. What the self-checks caught (no answer key needed)</h2><p class=note>These signals exist on real reports too. They are what the private feedback loop sends to the cloud, as counts only.</p><table><tr><th>Step: problem</th><th>First try</th><th>After retries</th></tr><tr><td>albuminuria: missing_value</td><td>21</td><td>9</td></tr><tr><td>albuminuria: number_not_in_evidence</td><td>35</td><td>33</td></tr><tr><td>albuminuria: unparsed_json</td><td>0</td><td>1</td></tr><tr><td>combine: combine_error</td><td>0</td><td>10</td></tr></table><p>Steps asked again: albuminuria 55×</p><h2>5. Examples</h2><p class=note>Highlighted: the text the model quoted as its evidence.</p><h3>albuminuria: left albumin or creatinine empty</h3><div class=ex><b>case519</b> (run 3) – self-check: missing_value<div class=cols><pre>MyHealth portal export – Thomas Jensen (male, 55)
+Exported 2026-04-24
+
+TSH: 2.29 mIU/L  (ref: see lab)
+Sodium: 134 mmol/L  (ref: see lab)
+[2026-04-22] <mark>Creatinine</mark> | 344 µmol/L | H
+[2025-07-16] Creatinine | <mark>341 µmol/L</mark> | H
+[2026-04-22] eGFR | 17 mL/min/1.73m² |
+[2026-04-22] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>0.9 mg/mmol</mark> |
+[2026-04-22] Urine dipstick protein | +  |
+[2026-04-22] CRP | 4 mg/L |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-22&quot;,
+   &quot;acr&quot;: 0.9,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-22&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 0.9,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 0.9 mg/mmol&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-07-16&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 341 µmol/L | H&quot;
+  }
+ ],
+ &quot;_dropped_phantom_rows&quot;: 1
+}</pre></div></div></div><div class=ex><b>case521</b> (run 0) – self-check: missing_value<div class=cols><pre>MyHealth portal export – Hanne Pedersen (female, 72)
+Exported 2026-01-30
+
+Urea: 13.0 mmol/L  (ref: see lab)
+Urine dipstick protein: trace   (ref: see lab)
+[2026-01-24] <mark>Creatinine</mark> | 1.95 mg/dL | H
+[2025-06-30] Creatinine | <mark>2.21 mg/dL</mark> | H
+[2026-01-24] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>1.7 mg/mmol</mark> |
+[2026-01-24] Albumin (serum) | 39 g/L |
+[2026-01-24] TSH | 2.43 mIU/L |
+[2026-01-24] HbA1c | 54 mmol/mol |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-01-24&quot;,
+   &quot;acr&quot;: 1.7,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-01-24&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 1.7,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 1.7 mg/mmol&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-06-30&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: 2.21,
+   &quot;urine_creatinine_unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 2.21 mg/dL&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case526</b> (run 3) – self-check: missing_value<div class=cols><pre>MyHealth portal export – Niels Andersen (male, 43)
+Exported 01.11.2026
+
+Urine dipstick protein: +   (ref: see lab)
+CRP: 16 mg/L  (ref: see lab)
+[20.09.2025] Creatinine | 149 µmol/L | H
+[27.10.2026] Creatinine | 138 µmol/L | H
+[27.10.2026] <mark>Urine albumin</mark> | <mark>7.3 mg/L</mark> |
+[27.10.2026] Urine creatinine | 12.8 mmol/L |
+[27.10.2026] Haemoglobin | 12.4 g/dL |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;acr&quot;: 0.57,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2025-09-20&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;Urine albumin | 7.3 mg/L&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;Urine albumin | 7.3 mg/L&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;Urine albumin | 7.3 mg/L&quot;
+  }
+ ]
+}</pre></div></div></div><h3>albuminuria: listed an extra result (e.g. serum albumin)</h3><div class=ex><b>case500</b> (run 0) – passed the self-checks<div class=cols><pre>LABORATORY REPORT          Printed: 05.05.2026
+Patient: Eva Juhl   Sex: F   Age: 40 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+27.02.2025   Creatinine (serum)                           3.15 mg/dL
+29.04.2026   Creatinine (serum)                           3.12 mg/dL
+29.04.2026   eGFR (CKD-EPI 2021)                            19 mL/min/1.73m²
+29.04.2026   <mark>Urine albumin/creatinine ratio (ACR)          0.6 mg/mmol</mark>
+29.04.2026   CRP                                             2 mg/L
+29.04.2026   TSH                                          2.51 mIU/L
+29.04.2026   LDL cholesterol                               2.5 mmol/L
+29.04.2026   Potassium                                     4.8 mmol/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-29&quot;,
+   &quot;acr&quot;: 0.6,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2025-02-27&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 0.6,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) 0.6 mg/mmol&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case505</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Niels Lund (male, 80)
+Exported 17.06.2026
+
+Sodium: 144 mmol/L  (ref: see lab)
+Albumin (serum): 41 g/L  (ref: see lab)
+[15.05.2026] Creatinine | 1.84 mg/dL | H
+[14.06.2026] Creatinine | 2.0 mg/dL | H
+[14.06.2026] eGFR | 33 mL/min/1.73m² |
+[14.06.2026] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>151.3 mg/mmol</mark> |
+[14.06.2026] HbA1c | 70 mmol/mol |
+[14.06.2026] Potassium | 4.1 mmol/L |
+[14.06.2026] Urine dipstick protein | +  |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-14&quot;,
+   &quot;acr&quot;: 151.3,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-05-15&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 151.3,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 151.3 mg/mmol&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case511</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Karin Berg (female, 69)
+Exported 15.03.2026
+
+LDL cholesterol: 1.9 mmol/L  (ref: see lab)
+HbA1c: 37 mmol/mol  (ref: see lab)
+[26.02.2025] Creatinine | 107 µmol/L | H
+[09.03.2026] Creatinine | 101 µmol/L | H
+[09.03.2026] eGFR | 52 mL/min/1.73m² |
+[09.03.2026] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>12 mg/g</mark> |
+[09.03.2026] Haemoglobin | 12.3 g/dL |
+[09.03.2026] Urea | 4.6 mmol/L |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-03-09&quot;,
+   &quot;acr&quot;: 12,
+   &quot;unit&quot;: &quot;mg/g&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-02-26&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 12,
+   &quot;acr_unit&quot;: &quot;mg/g&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 12 mg/g&quot;
+  }
+ ]
+}</pre></div></div></div><h3>albuminuria: missed a result (or wrong date)</h3><div class=ex><b>case500</b> (run 0) – passed the self-checks<div class=cols><pre>LABORATORY REPORT          Printed: 05.05.2026
+Patient: Eva Juhl   Sex: F   Age: 40 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+27.02.2025   Creatinine (serum)                           3.15 mg/dL
+29.04.2026   Creatinine (serum)                           3.12 mg/dL
+29.04.2026   eGFR (CKD-EPI 2021)                            19 mL/min/1.73m²
+29.04.2026   <mark>Urine albumin/creatinine ratio (ACR)          0.6 mg/mmol</mark>
+29.04.2026   CRP                                             2 mg/L
+29.04.2026   TSH                                          2.51 mIU/L
+29.04.2026   LDL cholesterol                               2.5 mmol/L
+29.04.2026   Potassium                                     4.8 mmol/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-29&quot;,
+   &quot;acr&quot;: 0.6,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2025-02-27&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 0.6,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) 0.6 mg/mmol&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case505</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Niels Lund (male, 80)
+Exported 17.06.2026
+
+Sodium: 144 mmol/L  (ref: see lab)
+Albumin (serum): 41 g/L  (ref: see lab)
+[15.05.2026] Creatinine | 1.84 mg/dL | H
+[14.06.2026] Creatinine | 2.0 mg/dL | H
+[14.06.2026] eGFR | 33 mL/min/1.73m² |
+[14.06.2026] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>151.3 mg/mmol</mark> |
+[14.06.2026] HbA1c | 70 mmol/mol |
+[14.06.2026] Potassium | 4.1 mmol/L |
+[14.06.2026] Urine dipstick protein | +  |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-14&quot;,
+   &quot;acr&quot;: 151.3,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-05-15&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 151.3,
+   &quot;acr_unit&quot;: &quot;mg/mmol&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 151.3 mg/mmol&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case511</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Karin Berg (female, 69)
+Exported 15.03.2026
+
+LDL cholesterol: 1.9 mmol/L  (ref: see lab)
+HbA1c: 37 mmol/mol  (ref: see lab)
+[26.02.2025] Creatinine | 107 µmol/L | H
+[09.03.2026] Creatinine | 101 µmol/L | H
+[09.03.2026] eGFR | 52 mL/min/1.73m² |
+[09.03.2026] <mark>Urine albumin/creatinine ratio (ACR)</mark> | <mark>12 mg/g</mark> |
+[09.03.2026] Haemoglobin | 12.3 g/dL |
+[09.03.2026] Urea | 4.6 mmol/L |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-03-09&quot;,
+   &quot;acr&quot;: 12,
+   &quot;unit&quot;: &quot;mg/g&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-02-26&quot;,
+   &quot;type&quot;: &quot;ACR&quot;,
+   &quot;acr&quot;: 12,
+   &quot;acr_unit&quot;: &quot;mg/g&quot;,
+   &quot;urine_albumin_mg_per_L&quot;: null,
+   &quot;urine_creatinine&quot;: null,
+   &quot;urine_creatinine_unit&quot;: null,
+   &quot;evidence&quot;: &quot;Urine albumin/creatinine ratio (ACR) | 12 mg/g&quot;
+  }
+ ]
+}</pre></div></div></div><h3>albuminuria: no usable answer</h3><div class=ex><b>case526</b> (run 4) – self-check: unparsed_json<div class=cols><pre>MyHealth portal export – Niels Andersen (male, 43)
+Exported 01.11.2026
+
+Urine dipstick protein: +   (ref: see lab)
+CRP: 16 mg/L  (ref: see lab)
+[20.09.2025] Creatinine | 149 µmol/L | H
+[27.10.2026] Creatinine | 138 µmol/L | H
+[27.10.2026] Urine albumin | 7.3 mg/L |
+[27.10.2026] Urine creatinine | 12.8 mmol/L |
+[27.10.2026] Haemoglobin | 12.4 g/dL |</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;acr&quot;: 0.57,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;_unparsed&quot;: &quot;{\n  \&quot;results\&quot;: [\n    {\n      \&quot;date\&quot;: \&quot;2025-09-20\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-10-27\&quot;,\n      \&quot;type\&quot;: \&quot;separate\&quot;,\n      \&quot;acr\&quot;: null,\n      \&quot;acr_unit\&quot;: null,\n      \&quot;urine_albumin_mg_per_L\&quot;: null,\n      \&quot;urine_creatinine\&quot;: null,\n      \&quot;urine_creatinine_unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Urine albumin | 7.3 mg/L\&quot;\n    },\n    {\n      \&quot;date\&quot;:&quot;
+}</pre></div></div></div><h3>albuminuria: wrong value</h3><div class=ex><b>case536</b> (run 0) – passed the self-checks<div class=cols><pre>DISCHARGE SUMMARY (02.08.2026)
+Patient: Thomas Lund, M, 45 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 266 µmol/L on 27.07.2026. The lab reported an eGFR of 25 mL/min/1.73m² with the latest sample. Urine: <mark>urine albumin 132.4 mg/L with urine creatinine 145.9 mg/dL</mark> (07.06.2025), and <mark>urine albumin 307.0 mg/L with urine creatinine 139.1 mg/dL</mark> (27.07.2026). Also: ldl cholesterol 3.2 mmol/L, hba1c 44 mmol/mol, sodium 140 mmol/L, crp 27 mg/L.
+Plan: GP follow-up of kidney function.</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-07-27&quot;,
+   &quot;acr&quot;: 220.7,
+   &quot;unit&quot;: &quot;mg/g&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-06-07&quot;,
+   &quot;acr&quot;: 90.75,
+   &quot;unit&quot;: &quot;mg/g&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2025-06-07&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: 307.0,
+   &quot;urine_creatinine&quot;: 139.1,
+   &quot;urine_creatinine_unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;urine albumin 307.0 mg/L with urine creatinine 139.1 mg/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-07-27&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: 132.4,
+   &quot;urine_creatinine&quot;: 145.9,
+   &quot;urine_creatinine_unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;urine albumin 132.4 mg/L with urine creatinine 145.9 mg/dL&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case543</b> (run 0) – passed the self-checks<div class=cols><pre>Dear colleague,
+
+Re: Lars Bech, 69-year-old man, letter dated 03.06.2026.
+
+He was seen for a routine review of hypertension. Recent bloods: serum creatinine was 161 µmol/L on 02.06.2026. The lab reported an eGFR of 40 mL/min/1.73m² with the latest sample. Urine testing showed <mark>urine albumin 1268.6 mg/L with urine creatinine 14.1 mmol/L</mark> (02.06.2026), and <mark>urine albumin 1963.8 mg/L with urine creatinine 13.6 mmol/L</mark> (09.01.2026). Other results: crp 12 mg/L, urea 12.5 mmol/L, albumin (serum) 33 g/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre><div><h5>Expected</h5><pre>{
+ &quot;results_as_ACR&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-02&quot;,
+   &quot;acr&quot;: 89.97,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-01-09&quot;,
+   &quot;acr&quot;: 144.4,
+   &quot;unit&quot;: &quot;mg/mmol&quot;
+  }
+ ],
+ &quot;note&quot;: &quot;expected ACR after conversion; the local model may give separate albumin/creatinine instead&quot;
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-02&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: 1963.8,
+   &quot;urine_creatinine&quot;: 13.6,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;urine albumin 1963.8 mg/L with urine creatinine 13.6 mmol/L&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-01-09&quot;,
+   &quot;type&quot;: &quot;separate&quot;,
+   &quot;acr&quot;: null,
+   &quot;acr_unit&quot;: null,
+   &quot;urine_albumin_mg_per_L&quot;: 1268.6,
+   &quot;urine_creatinine&quot;: 14.1,
+   &quot;urine_creatinine_unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;urine albumin 1268.6 mg/L with urine creatinine 14.1 mmol/L&quot;
+  }
+ ]
+}</pre></div></div></div><h3>creatinine: listed an extra result (e.g. urine creatinine or eGFR)</h3><div class=ex><b>case507</b> (run 0) – passed the self-checks<div class=cols><pre>DISCHARGE SUMMARY (20 Nov 2026)
+Patient: Ida Bech, F, 72 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: <mark>serum creatinine was 203 µmol/L on 17 Nov 2026</mark>. The lab reported an eGFR of 22 mL/min/1.73m² with the latest sample. Urine: urine albumin 88.9 mg/L with <mark>urine creatinine 135.7 mg/dL</mark> (17 Nov 2026), and urine albumin 54.4 mg/L with <mark>urine creatinine 133.5 mg/dL</mark> (4 Oct 2025). Also: potassium 4.5 mmol/L, urea 7.4 mmol/L, haemoglobin 12.1 g/dL, tsh 3.17 mIU/L, urine dipstick protein trace.
+Plan: GP follow-up of kidney function.</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-11-17&quot;,
+   &quot;value&quot;: 203,
+   &quot;unit&quot;: &quot;umol/L&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-11-17&quot;,
+   &quot;value&quot;: 203,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;serum creatinine was 203 µmol/L on 17 Nov 2026&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-10-04&quot;,
+   &quot;value&quot;: 133.5,
+   &quot;unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;urine creatinine 133.5 mg/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-10-04&quot;,
+   &quot;value&quot;: 135.7,
+   &quot;unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;urine creatinine 135.7 mg/dL&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case516</b> (run 0) – passed the self-checks<div class=cols><pre>LABORATORY REPORT          Printed: 08.08.2026
+Patient: Ingrid Dahl   Sex: F   Age: 77 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+06.08.2026   <mark>Creatinine (serum)                           0.84 mg/dL</mark>
+06.08.2026   Urine albumin                                12.7 mg/L
+06.08.2026   <mark>Urine creatinine                              7.2 mmol/L</mark>
+06.08.2026   CRP                                            18 mg/L
+06.08.2026   Haemoglobin                                  11.2 g/dL
+06.08.2026   Sodium                                        134 mmol/L
+06.08.2026   Urine dipstick protein                         ++ 
+06.08.2026   HbA1c                                          45 mmol/mol</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-08-06&quot;,
+   &quot;value&quot;: 0.84,
+   &quot;unit&quot;: &quot;mg/dL&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-08-06&quot;,
+   &quot;value&quot;: 0.84,
+   &quot;unit&quot;: &quot;mg/dL&quot;,
+   &quot;evidence&quot;: &quot;Creatinine (serum) 0.84 mg/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-08-06&quot;,
+   &quot;value&quot;: 7.2,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Urine creatinine 7.2 mmol/L&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>case526</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Niels Andersen (male, 43)
+Exported 01.11.2026
+
+Urine dipstick protein: +   (ref: see lab)
+CRP: 16 mg/L  (ref: see lab)
+[20.09.2025] <mark>Creatinine</mark> | <mark>149 µmol/L</mark> | H
+[27.10.2026] Creatinine | <mark>138 µmol/L</mark> | H
+[27.10.2026] Urine albumin | 7.3 mg/L |
+[27.10.2026] <mark>Urine creatinine</mark> | <mark>12.8 mmol/L |</mark>
+[27.10.2026] Haemoglobin | 12.4 g/dL |</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;value&quot;: 138,
+   &quot;unit&quot;: &quot;umol/L&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-09-20&quot;,
+   &quot;value&quot;: 149,
+   &quot;unit&quot;: &quot;umol/L&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2025-09-20&quot;,
+   &quot;value&quot;: 149,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 149 µmol/L | H&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;value&quot;: 138,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 138 µmol/L | H&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-27&quot;,
+   &quot;value&quot;: 12.8,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Urine creatinine | 12.8 mmol/L |&quot;
+  }
+ ]
+}</pre></div></div></div><h3>creatinine: missed a result (or wrong date)</h3><div class=ex><b>case527</b> (run 0) – passed the self-checks<div class=cols><pre>MyHealth portal export – Lars Lund (male, 60)
+Exported 9 Sep 2026
+
+LDL cholesterol: 3.0 mmol/L  (ref: see lab)
+Albumin (serum): 34 g/L  (ref: see lab)
+[6 Sep 2026] <mark>Creatinine</mark> | <mark>597 µmol/L</mark> | H
+[29 Dec 2025] Creatinine | <mark>691 µmol/L</mark> | H
+[6 Sep 2026] eGFR | 9 mL/min/1.73m² |
+[6 Sep 2026] Urine albumin/creatinine ratio (ACR) | 21 mg/g |
+[6 Sep 2026] Sodium | 135 mmol/L |
+[6 Sep 2026] HbA1c | 45 mmol/mol |
+[6 Sep 2026] Urine dipstick protein | +  |
+[6 Sep 2026] Urea | 13.4 mmol/L |</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-09-06&quot;,
+   &quot;value&quot;: 597,
+   &quot;unit&quot;: &quot;umol/L&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-12-29&quot;,
+   &quot;value&quot;: 691,
+   &quot;unit&quot;: &quot;umol/L&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-03-04&quot;,
+   &quot;value&quot;: 597,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 597 µmol/L | H&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-12-29&quot;,
+   &quot;value&quot;: 691,
+   &quot;unit&quot;: &quot;umol/L&quot;,
+   &quot;evidence&quot;: &quot;Creatinine | 691 µmol/L | H&quot;
+  }
+ ]
+}</pre></div></div></div></body></html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>KDIGO demo results</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#222}
+table{border-collapse:collapse;margin:.5rem 0 1.5rem} td,th{border:1px solid #ddd;padding:.35rem .6rem;text-align:left;vertical-align:top}
+.bar{background:#eee;width:140px;height:10px;display:inline-block;margin-right:.5rem} .bar span{display:block;height:10px;background:#3b6fb6}
+.ok{background:#e8f5e9} .bad{background:#fdecea} .diag{background:#e3edf9;font-weight:bold}
+.cm{display:inline-block;margin-right:1rem;vertical-align:top} .cm table{font-size:.8rem} pre{white-space:pre-wrap;font-size:.8rem}
+</style></head><body>
+<h1>Cloud-guided local model: KDIGO kidney staging</h1>
+<p>Local model <b>medgemma:4b</b>, 50 made-up test reports,
+majority vote of 5 runs, step prompts <code>steps_v0.json</code>.
+The reports never left this computer; the cloud model only saw the guideline and separate practice cases.</p>
+<h2>Accuracy</h2><table><tr><th></th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps</th></tr><tr><th>Full staging (G + A + CKD status)</th><td><div class="bar"><span style="width:6%"></span></div><b>6%</b></td><td><div class="bar"><span style="width:14%"></span></div><b>14%</b></td><td><div class="bar"><span style="width:90%"></span></div><b>90%</b></td></tr><tr><th>GFR category (G)</th><td><div class="bar"><span style="width:40%"></span></div><b>40%</b></td><td><div class="bar"><span style="width:46%"></span></div><b>46%</b></td><td><div class="bar"><span style="width:92%"></span></div><b>92%</b></td></tr><tr><th>Albuminuria category (A)</th><td><div class="bar"><span style="width:34%"></span></div><b>34%</b></td><td><div class="bar"><span style="width:38%"></span></div><b>38%</b></td><td><div class="bar"><span style="width:90%"></span></div><b>90%</b></td></tr><tr><th>CKD status (3-month rule)</th><td><div class="bar"><span style="width:58%"></span></div><b>58%</b></td><td><div class="bar"><span style="width:54%"></span></div><b>54%</b></td><td><div class="bar"><span style="width:92%"></span></div><b>92%</b></td></tr><tr><th>Risk (heat map)</th><td><div class="bar"><span style="width:20%"></span></div><b>20%</b></td><td><div class="bar"><span style="width:54%"></span></div><b>54%</b></td><td><div class="bar"><span style="width:92%"></span></div><b>92%</b></td></tr></table>
+<h2>Where the errors are</h2><div class="cm"><h4>Local model alone – g_category</h4><table><tr><th>truth \ answer</th><th>G1</th><th>G2</th><th>G3a</th><th>G3b</th><th>G4</th><th>G5</th><th>none</th></tr><tr><th>G1</th><td class="diag">2</td><td class=""></td><td class="">2</td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G2</th><td class="">1</td><td class="diag">4</td><td class="">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G3a</th><td class=""></td><td class="">2</td><td class="diag">8</td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G3b</th><td class=""></td><td class=""></td><td class="">4</td><td class="diag">3</td><td class="">2</td><td class="">1</td><td class=""></td></tr><tr><th>G4</th><td class=""></td><td class=""></td><td class="">4</td><td class="">4</td><td class="diag">2</td><td class="">2</td><td class=""></td></tr><tr><th>G5</th><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class="">1</td><td class="diag">1</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + full guideline – g_category</h4><table><tr><th>truth \ answer</th><th>G1</th><th>G2</th><th>G3a</th><th>G3b</th><th>G4</th><th>G5</th><th>none</th></tr><tr><th>G1</th><td class="diag">1</td><td class="">3</td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G2</th><td class=""></td><td class="diag">6</td><td class="">1</td><td class="">2</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G3a</th><td class=""></td><td class=""></td><td class="diag">6</td><td class="">5</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G3b</th><td class=""></td><td class=""></td><td class="">3</td><td class="diag">3</td><td class="">4</td><td class=""></td><td class=""></td></tr><tr><th>G4</th><td class=""></td><td class=""></td><td class="">2</td><td class="">2</td><td class="diag">5</td><td class="">3</td><td class=""></td></tr><tr><th>G5</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class="diag">2</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps – g_category</h4><table><tr><th>truth \ answer</th><th>G1</th><th>G2</th><th>G3a</th><th>G3b</th><th>G4</th><th>G5</th><th>none</th></tr><tr><th>G1</th><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>G2</th><td class=""></td><td class="diag">7</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">2</td></tr><tr><th>G3a</th><td class=""></td><td class=""></td><td class="diag">10</td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td></tr><tr><th>G3b</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td><td class="">1</td></tr><tr><th>G4</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">12</td><td class=""></td><td class=""></td></tr><tr><th>G5</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">3</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model alone – ckd_status</h4><table><tr><th>truth \ answer</th><th>no CKD</th><th>possible CKD (repeat test)</th><th>CKD</th><th>none</th></tr><tr><th>no CKD</th><td class="diag">2</td><td class="">2</td><td class="">7</td><td class=""></td></tr><tr><th>possible CKD (repeat test)</th><td class=""></td><td class="diag">1</td><td class="">10</td><td class=""></td></tr><tr><th>CKD</th><td class=""></td><td class="">2</td><td class="diag">26</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + full guideline – ckd_status</h4><table><tr><th>truth \ answer</th><th>no CKD</th><th>possible CKD (repeat test)</th><th>CKD</th><th>none</th></tr><tr><th>no CKD</th><td class="diag">1</td><td class="">2</td><td class="">8</td><td class=""></td></tr><tr><th>possible CKD (repeat test)</th><td class=""></td><td class="diag"></td><td class="">11</td><td class=""></td></tr><tr><th>CKD</th><td class=""></td><td class="">2</td><td class="diag">26</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps – ckd_status</h4><table><tr><th>truth \ answer</th><th>no CKD</th><th>possible CKD (repeat test)</th><th>CKD</th><th>none</th></tr><tr><th>no CKD</th><td class="diag">9</td><td class=""></td><td class=""></td><td class="">2</td></tr><tr><th>possible CKD (repeat test)</th><td class=""></td><td class="diag">10</td><td class=""></td><td class="">1</td></tr><tr><th>CKD</th><td class=""></td><td class=""></td><td class="diag">27</td><td class="">1</td></tr></table></div>
+<h2>Every case</h2><table><tr><th>Report</th><th>Correct answer</th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps</th></tr><tr><td><details><summary>case500</summary><pre>LABORATORY REPORT          Printed: 05.05.2026
+Patient: Eva Juhl   Sex: F   Age: 40 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+27.02.2025   Creatinine (serum)                           3.15 mg/dL
+29.04.2026   Creatinine (serum)                           3.12 mg/dL
+29.04.2026   eGFR (CKD-EPI 2021)                            19 mL/min/1.73m²
+29.04.2026   Urine albumin/creatinine ratio (ACR)          0.6 mg/mmol
+29.04.2026   CRP                                             2 mg/L
+29.04.2026   TSH                                          2.51 mIU/L
+29.04.2026   LDL cholesterol                               2.5 mmol/L
+29.04.2026   Potassium                                     4.8 mmol/L</pre></details></td><td>G4 A1 (eGFR 19)<br>CKD</td><td class="bad">G3a A1<br>CKD</td><td class="ok">G4 A1<br>CKD</td><td class="ok">G4 A1<br>CKD</td></tr><tr><td><details><summary>case501</summary><pre>DISCHARGE SUMMARY (2026-06-08)
+Patient: Thomas Nielsen, M, 60 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 0.82 mg/dL on 2026-06-07. Urine: urine ACR 4 mg/g (2026-06-07). Also: potassium 5.6 mmol/L, urine dipstick protein +, hba1c 38 mmol/mol.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G1 A1 (eGFR 101)<br>no CKD</td><td class="bad">G1 A2<br>no CKD</td><td class="bad">G2 A2<br>possible CKD (repeat test)</td><td class="ok">G1 A1<br>no CKD</td></tr><tr><td><details><summary>case502</summary><pre>DISCHARGE SUMMARY (23 Mar 2026)
+Patient: Eva Krag, F, 52 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 2.15 mg/dL on 17 Mar 2026; serum creatinine was 2.82 mg/dL on 22 May 2025. The lab reported an eGFR of 27 mL/min/1.73m² with the latest sample. Urine: urine ACR 543 mg/g (17 Mar 2026). Also: hba1c 49 mmol/mol, urine dipstick protein negative, albumin (serum) 41 g/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G4 A3 (eGFR 27)<br>CKD</td><td class="bad">G3b A3<br>CKD</td><td class="ok">G4 A3<br>CKD</td><td class="ok">G4 A3<br>CKD</td></tr><tr><td><details><summary>case503</summary><pre>LABORATORY REPORT          Printed: 24.01.2026
+Patient: Sofia Nielsen   Sex: F   Age: 44 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+05.07.2025   Creatinine (serum)                           1.23 mg/dL
+23.01.2026   Creatinine (serum)                           1.57 mg/dL
+23.01.2026   eGFR (CKD-EPI 2021)                            41 mL/min/1.73m²
+23.01.2026   Urine albumin/creatinine ratio (ACR)           17 mg/g
+23.01.2026   HbA1c                                          54 mmol/mol
+23.01.2026   TSH                                          2.93 mIU/L
+23.01.2026   Potassium                                     3.8 mmol/L
+23.01.2026   LDL cholesterol                               3.1 mmol/L
+23.01.2026   CRP                                            25 mg/L</pre></details></td><td>G3b A1 (eGFR 41)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3b A1<br>CKD</td></tr><tr><td><details><summary>case504</summary><pre>MyHealth portal export – Lars Lund (male, 58)
+Exported 2026-11-13
+
+CRP: 19 mg/L  (ref: see lab)
+TSH: 1.85 mIU/L  (ref: see lab)
+[2025-10-18] Creatinine | 74 µmol/L | 
+[2026-11-07] Creatinine | 202 µmol/L | H
+[2026-11-07] eGFR | 32 mL/min/1.73m² |
+[2025-10-18] Urine albumin/creatinine ratio (ACR) | 1.8 mg/mmol |
+[2026-11-07] Urine albumin/creatinine ratio (ACR) | 13.0 mg/mmol |
+[2026-11-07] Sodium | 134 mmol/L |</pre></details></td><td>G3b A2 (eGFR 32)<br>possible CKD (repeat test)</td><td class="bad">G5 A3<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="ok">G3b A2<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case505</summary><pre>MyHealth portal export – Niels Lund (male, 80)
+Exported 17.06.2026
+
+Sodium: 144 mmol/L  (ref: see lab)
+Albumin (serum): 41 g/L  (ref: see lab)
+[15.05.2026] Creatinine | 1.84 mg/dL | H
+[14.06.2026] Creatinine | 2.0 mg/dL | H
+[14.06.2026] eGFR | 33 mL/min/1.73m² |
+[14.06.2026] Urine albumin/creatinine ratio (ACR) | 151.3 mg/mmol |
+[14.06.2026] HbA1c | 70 mmol/mol |
+[14.06.2026] Potassium | 4.1 mmol/L |
+[14.06.2026] Urine dipstick protein | +  |</pre></details></td><td>G3b A3 (eGFR 33)<br>possible CKD (repeat test)</td><td class="bad">G3b A3<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="ok">G3b A3<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case506</summary><pre>Dear colleague,
+
+Re: Sofia Andersen, 55-year-old woman, letter dated 17.09.2026.
+
+She was seen for a routine review of hypertension. Recent bloods: serum creatinine was 1.15 mg/dL on 26.07.2025; serum creatinine was 1.28 mg/dL on 15.09.2026. Urine testing showed urine ACR 1150 mg/g (15.09.2026). Other results: albumin (serum) 44 g/L, urine dipstick protein ++, tsh 3.24 mIU/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G3a A3 (eGFR 49)<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="bad">G3a A2<br>possible CKD (repeat test)</td><td class="ok">G3a A3<br>CKD</td></tr><tr><td><details><summary>case507</summary><pre>DISCHARGE SUMMARY (20 Nov 2026)
+Patient: Ida Bech, F, 72 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 203 µmol/L on 17 Nov 2026. The lab reported an eGFR of 22 mL/min/1.73m² with the latest sample. Urine: urine albumin 88.9 mg/L with urine creatinine 135.7 mg/dL (17 Nov 2026), and urine albumin 54.4 mg/L with urine creatinine 133.5 mg/dL (4 Oct 2025). Also: potassium 4.5 mmol/L, urea 7.4 mmol/L, haemoglobin 12.1 g/dL, tsh 3.17 mIU/L, urine dipstick protein trace.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G4 A2 (eGFR 22)<br>CKD</td><td class="ok">G4 A2<br>CKD</td><td class="bad">G5 A2<br>CKD</td><td class="ok">G4 A2<br>CKD</td></tr><tr><td><details><summary>case508</summary><pre>DISCHARGE SUMMARY (9 May 2026)
+Patient: Karin Lund, F, 42 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 122 µmol/L on 4 May 2026. The lab reported an eGFR of 49 mL/min/1.73m² with the latest sample. Urine: urine ACR 445 mg/g (14 Oct 2025), and urine ACR 1108 mg/g (4 May 2026). Also: crp 20 mg/L, haemoglobin 13.9 g/dL, potassium 4.0 mmol/L, tsh 1.88 mIU/L, urea 17.1 mmol/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G3a A3 (eGFR 49)<br>CKD</td><td class="ok">G3a A3<br>CKD</td><td class="bad">G3b A3<br>CKD</td><td class="ok">G3a A3<br>CKD</td></tr><tr><td><details><summary>case509</summary><pre>MyHealth portal export – Henrik Holm (male, 73)
+Exported 2026-04-23
+
+HbA1c: 58 mmol/mol  (ref: see lab)
+Potassium: 3.9 mmol/L  (ref: see lab)
+[2024-12-08] Creatinine | 127 µmol/L | H
+[2026-04-19] Creatinine | 127 µmol/L | H
+[2026-04-19] Urine albumin/creatinine ratio (ACR) | 7.9 mg/mmol |
+[2026-04-19] TSH | 3.07 mIU/L |
+[2026-04-19] LDL cholesterol | 4.0 mmol/L |
+[2026-04-19] Urine dipstick protein | ++  |</pre></details></td><td>G3a A2 (eGFR 51)<br>CKD</td><td class="bad">G3a A3<br>CKD</td><td class="ok">G3a A2<br>CKD</td><td class="ok">G3a A2<br>CKD</td></tr><tr><td><details><summary>case510</summary><pre>LABORATORY REPORT          Printed: 20 Mar 2026
+Patient: Peter Moller   Sex: M   Age: 63 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+21 Feb 2025  Creatinine (serum)                            164 µmol/L
+17 Mar 2026  Creatinine (serum)                            160 µmol/L
+17 Mar 2026  eGFR (CKD-EPI 2021)                            41 mL/min/1.73m²
+17 Mar 2026  Urine albumin                                 3.3 mg/L
+17 Mar 2026  Urine creatinine                             73.5 mg/dL
+17 Mar 2026  Urea                                          6.1 mmol/L
+17 Mar 2026  CRP                                            13 mg/L
+17 Mar 2026  Haemoglobin                                  11.7 g/dL</pre></details></td><td>G3b A1 (eGFR 41)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3b A1<br>CKD</td></tr><tr><td><details><summary>case511</summary><pre>MyHealth portal export – Karin Berg (female, 69)
+Exported 15.03.2026
+
+LDL cholesterol: 1.9 mmol/L  (ref: see lab)
+HbA1c: 37 mmol/mol  (ref: see lab)
+[26.02.2025] Creatinine | 107 µmol/L | H
+[09.03.2026] Creatinine | 101 µmol/L | H
+[09.03.2026] eGFR | 52 mL/min/1.73m² |
+[09.03.2026] Urine albumin/creatinine ratio (ACR) | 12 mg/g |
+[09.03.2026] Haemoglobin | 12.3 g/dL |
+[09.03.2026] Urea | 4.6 mmol/L |</pre></details></td><td>G3a A1 (eGFR 52)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3a A1<br>CKD</td></tr><tr><td><details><summary>case512</summary><pre>MyHealth portal export – Niels Larsen (male, 73)
+Exported 11.10.2026
+
+Potassium: 4.3 mmol/L  (ref: see lab)
+Urea: 17.6 mmol/L  (ref: see lab)
+[23.02.2026] Creatinine | 120 µmol/L | H
+[09.10.2026] Creatinine | 175 µmol/L | H
+[09.10.2026] Urine albumin | 7.9 mg/L |
+[09.10.2026] Urine creatinine | 82.6 mg/dL |
+[09.10.2026] Urine dipstick protein | ++  |
+[09.10.2026] LDL cholesterol | 2.2 mmol/L |
+[09.10.2026] CRP | 26 mg/L |
+[09.10.2026] Haemoglobin | 12.1 g/dL |</pre></details></td><td>G3b A1 (eGFR 35)<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">None None<br>None</td></tr><tr><td><details><summary>case513</summary><pre>LABORATORY REPORT          Printed: 2026-03-17
+Patient: Anna Berg   Sex: F   Age: 79 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+2026-02-09   Creatinine (serum)                           2.47 mg/dL
+2026-03-11   Creatinine (serum)                           2.04 mg/dL
+2026-03-11   Urine albumin/creatinine ratio (ACR)          165 mg/g
+2026-03-11   Haemoglobin                                  14.9 g/dL
+2026-03-11   Albumin (serum)                                36 g/L
+2026-03-11   Potassium                                     3.6 mmol/L</pre></details></td><td>G4 A2 (eGFR 24)<br>possible CKD (repeat test)</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G4 A2<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case514</summary><pre>LABORATORY REPORT          Printed: 2026-07-18
+Patient: Erik Juhl   Sex: M   Age: 40 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+2026-07-13   Creatinine (serum)                            564 µmol/L
+2026-07-13   eGFR (CKD-EPI 2021)                            11 mL/min/1.73m²
+2026-07-13   Urine albumin/creatinine ratio (ACR)         23.7 mg/mmol
+2026-07-13   HbA1c                                          41 mmol/mol
+2026-07-13   Albumin (serum)                                39 g/L
+2026-07-13   LDL cholesterol                               2.4 mmol/L
+2026-07-13   Urine dipstick protein                      trace 
+2026-07-13   Potassium                                     3.6 mmol/L
+2026-07-13   Urea                                          5.7 mmol/L</pre></details></td><td>G5 A2 (eGFR 11)<br>possible CKD (repeat test)</td><td class="bad">G4 A3<br>CKD</td><td class="bad">G5 A3<br>CKD</td><td class="ok">G5 A2<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case515</summary><pre>Dear colleague,
+
+Re: Thomas Dahl, 30-year-old man, letter dated 6 Jan 2026.
+
+He was seen for a routine review of hypertension. Recent bloods: serum creatinine was 97 µmol/L on 5 Jan 2026. The lab reported an eGFR of 93 mL/min/1.73m² with the latest sample. Urine testing showed urine ACR 1.7 mg/mmol (5 Jan 2026). Other results: hba1c 46 mmol/mol, sodium 143 mmol/L, potassium 5.1 mmol/L, urea 15.2 mmol/L, tsh 1.19 mIU/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G1 A1 (eGFR 93)<br>no CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="ok">G1 A1<br>no CKD</td></tr><tr><td><details><summary>case516</summary><pre>LABORATORY REPORT          Printed: 08.08.2026
+Patient: Ingrid Dahl   Sex: F   Age: 77 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+06.08.2026   Creatinine (serum)                           0.84 mg/dL
+06.08.2026   Urine albumin                                12.7 mg/L
+06.08.2026   Urine creatinine                              7.2 mmol/L
+06.08.2026   CRP                                            18 mg/L
+06.08.2026   Haemoglobin                                  11.2 g/dL
+06.08.2026   Sodium                                        134 mmol/L
+06.08.2026   Urine dipstick protein                         ++ 
+06.08.2026   HbA1c                                          45 mmol/mol</pre></details></td><td>G2 A1 (eGFR 72)<br>no CKD</td><td class="bad">G2 A2<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="ok">G2 A1<br>no CKD</td></tr><tr><td><details><summary>case517</summary><pre>Dear colleague,
+
+Re: Eva Juhl, 56-year-old woman, letter dated 2026-10-28.
+
+She was seen for a routine review of hypertension. Recent bloods: serum creatinine was 103 µmol/L on 2026-10-27. The lab reported an eGFR of 55 mL/min/1.73m² with the latest sample. Urine testing showed urine ACR 1.3 mg/mmol (2026-10-27). Other results: ldl cholesterol 2.4 mmol/L, urine dipstick protein +, urea 5.3 mmol/L, crp 23 mg/L, hba1c 48 mmol/mol, sodium 139 mmol/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G3a A1 (eGFR 55)<br>possible CKD (repeat test)</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3a A1<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case518</summary><pre>DISCHARGE SUMMARY (07.11.2026)
+Patient: Ida Bech, F, 73 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 144 µmol/L on 06.11.2026; serum creatinine was 128 µmol/L on 13.10.2025. Urine: urine albumin 7.6 mg/L with urine creatinine 9.4 mmol/L (06.11.2026). Also: hba1c 60 mmol/mol, ldl cholesterol 2.0 mmol/L, tsh 3.73 mIU/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G3b A1 (eGFR 33)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G3b A1<br>CKD</td></tr><tr><td><details><summary>case519</summary><pre>MyHealth portal export – Thomas Jensen (male, 55)
+Exported 2026-04-24
+
+TSH: 2.29 mIU/L  (ref: see lab)
+Sodium: 134 mmol/L  (ref: see lab)
+[2026-04-22] Creatinine | 344 µmol/L | H
+[2025-07-16] Creatinine | 341 µmol/L | H
+[2026-04-22] eGFR | 17 mL/min/1.73m² |
+[2026-04-22] Urine albumin/creatinine ratio (ACR) | 0.9 mg/mmol |
+[2026-04-22] Urine dipstick protein | +  |
+[2026-04-22] CRP | 4 mg/L |</pre></details></td><td>G4 A1 (eGFR 17)<br>CKD</td><td class="bad">G5 A2<br>CKD</td><td class="bad">G5 A1<br>CKD</td><td class="ok">G4 A1<br>CKD</td></tr><tr><td><details><summary>case520</summary><pre>LABORATORY REPORT          Printed: 2026-04-23
+Patient: Sofia Holm   Sex: F   Age: 50 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+2026-04-22   Creatinine (serum)                            191 µmol/L
+2026-04-22   eGFR (CKD-EPI 2021)                            27 mL/min/1.73m²
+2024-12-25   Creatinine (serum)                            230 µmol/L
+2026-04-22   Urine albumin                              1164.3 mg/L
+2026-04-22   Urine creatinine                              8.1 mmol/L
+2026-04-22   Urine dipstick protein                         ++ 
+2026-04-22   Potassium                                     4.0 mmol/L
+2026-04-22   CRP                                             5 mg/L
+2026-04-22   Urea                                          6.0 mmol/L
+2026-04-22   Albumin (serum)                                45 g/L
+2026-04-22   LDL cholesterol                               3.3 mmol/L</pre></details></td><td>G4 A3 (eGFR 27)<br>CKD</td><td class="bad">G3a A3<br>CKD</td><td class="ok">G4 A3<br>CKD</td><td class="ok">G4 A3<br>CKD</td></tr><tr><td><details><summary>case521</summary><pre>MyHealth portal export – Hanne Pedersen (female, 72)
+Exported 2026-01-30
+
+Urea: 13.0 mmol/L  (ref: see lab)
+Urine dipstick protein: trace   (ref: see lab)
+[2026-01-24] Creatinine | 1.95 mg/dL | H
+[2025-06-30] Creatinine | 2.21 mg/dL | H
+[2026-01-24] Urine albumin/creatinine ratio (ACR) | 1.7 mg/mmol |
+[2026-01-24] Albumin (serum) | 39 g/L |
+[2026-01-24] TSH | 2.43 mIU/L |
+[2026-01-24] HbA1c | 54 mmol/mol |</pre></details></td><td>G4 A1 (eGFR 27)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3a A2<br>possible CKD (repeat test)</td><td class="ok">G4 A1<br>CKD</td></tr><tr><td><details><summary>case522</summary><pre>Dear colleague,
+
+Re: Sofia Jensen, 85-year-old woman, letter dated 2026-03-31.
+
+She was seen for a routine review of hypertension. Recent bloods: serum creatinine was 0.75 mg/dL on 2026-03-29. The lab reported an eGFR of 78 mL/min/1.73m² with the latest sample. Urine testing showed urine ACR 127.2 mg/mmol (2025-02-11), and urine ACR 139.1 mg/mmol (2026-03-29). Other results: ldl cholesterol 4.1 mmol/L, urea 8.7 mmol/L, tsh 3.71 mIU/L, haemoglobin 15.1 g/dL, urine dipstick protein ++.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G2 A3 (eGFR 78)<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="ok">G2 A3<br>CKD</td></tr><tr><td><details><summary>case523</summary><pre>DISCHARGE SUMMARY (2 Jul 2026)
+Patient: Anna Andersen, F, 40 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 1.27 mg/dL on 11 Feb 2026; serum creatinine was 1.24 mg/dL on 27 Jun 2026. Urine: urine ACR 24.4 mg/mmol (27 Jun 2026). Also: urine dipstick protein trace, hba1c 70 mmol/mol, haemoglobin 10.6 g/dL, albumin (serum) 33 g/L, urea 7.4 mmol/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G3a A2 (eGFR 56)<br>CKD</td><td class="bad">G3a A2<br>possible CKD (repeat test)</td><td class="ok">G3a A2<br>CKD</td><td class="ok">G3a A2<br>CKD</td></tr><tr><td><details><summary>case524</summary><pre>LABORATORY REPORT          Printed: 03.05.2026
+Patient: Lena Juhl   Sex: F   Age: 73 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+29.05.2025   Creatinine (serum)                            103 µmol/L
+27.04.2026   Creatinine (serum)                             74 µmol/L
+27.04.2026   eGFR (CKD-EPI 2021)                            74 mL/min/1.73m²
+27.04.2026   Urine albumin/creatinine ratio (ACR)           10 mg/g
+27.04.2026   TSH                                          3.10 mIU/L
+27.04.2026   LDL cholesterol                               2.3 mmol/L
+27.04.2026   CRP                                            13 mg/L
+27.04.2026   Urine dipstick protein                   negative 
+27.04.2026   Potassium                                     3.9 mmol/L</pre></details></td><td>G2 A1 (eGFR 74)<br>no CKD</td><td class="bad">G2 A2<br>possible CKD (repeat test)</td><td class="bad">G2 A2<br>possible CKD (repeat test)</td><td class="bad">None None<br>None</td></tr><tr><td><details><summary>case525</summary><pre>Dear colleague,
+
+Re: Lars Pedersen, 48-year-old man, letter dated 22.09.2026.
+
+He was seen for a routine review of hypertension. Recent bloods: serum creatinine was 148 µmol/L on 15.02.2025; serum creatinine was 56 µmol/L on 20.09.2026. The lab reported an eGFR of 117 mL/min/1.73m² with the latest sample. Urine testing showed urine ACR 2.3 mg/mmol (20.09.2026). Other results: albumin (serum) 36 g/L, hba1c 38 mmol/mol, crp 30 mg/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G1 A1 (eGFR 117)<br>no CKD</td><td class="bad">G3b A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G1 A1<br>no CKD</td></tr><tr><td><details><summary>case526</summary><pre>MyHealth portal export – Niels Andersen (male, 43)
+Exported 01.11.2026
+
+Urine dipstick protein: +   (ref: see lab)
+CRP: 16 mg/L  (ref: see lab)
+[20.09.2025] Creatinine | 149 µmol/L | H
+[27.10.2026] Creatinine | 138 µmol/L | H
+[27.10.2026] Urine albumin | 7.3 mg/L |
+[27.10.2026] Urine creatinine | 12.8 mmol/L |
+[27.10.2026] Haemoglobin | 12.4 g/dL |</pre></details></td><td>G3a A1 (eGFR 56)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3a A1<br>CKD</td></tr><tr><td><details><summary>case527</summary><pre>MyHealth portal export – Lars Lund (male, 60)
+Exported 9 Sep 2026
+
+LDL cholesterol: 3.0 mmol/L  (ref: see lab)
+Albumin (serum): 34 g/L  (ref: see lab)
+[6 Sep 2026] Creatinine | 597 µmol/L | H
+[29 Dec 2025] Creatinine | 691 µmol/L | H
+[6 Sep 2026] eGFR | 9 mL/min/1.73m² |
+[6 Sep 2026] Urine albumin/creatinine ratio (ACR) | 21 mg/g |
+[6 Sep 2026] Sodium | 135 mmol/L |
+[6 Sep 2026] HbA1c | 45 mmol/mol |
+[6 Sep 2026] Urine dipstick protein | +  |
+[6 Sep 2026] Urea | 13.4 mmol/L |</pre></details></td><td>G5 A1 (eGFR 9)<br>CKD</td><td class="bad">G5 A3<br>CKD</td><td class="bad">G5 A3<br>CKD</td><td class="ok">G5 A1<br>CKD</td></tr><tr><td><details><summary>case528</summary><pre>DISCHARGE SUMMARY (24 May 2026)
+Patient: Anna Vestergaard, F, 66 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 385 µmol/L on 19 May 2026. Urine: urine ACR 10.4 mg/mmol (22 Jun 2025), and urine ACR 12.3 mg/mmol (19 May 2026). Also: haemoglobin 11.4 g/dL, albumin (serum) 38 g/L, crp 19 mg/L, ldl cholesterol 4.0 mmol/L, sodium 140 mmol/L, tsh 1.43 mIU/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G5 A2 (eGFR 11)<br>CKD</td><td class="bad">G3b A3<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="ok">G5 A2<br>CKD</td></tr><tr><td><details><summary>case529</summary><pre>MyHealth portal export – Lars Moller (male, 74)
+Exported 14 Nov 2026
+
+LDL cholesterol: 4.3 mmol/L  (ref: see lab)
+HbA1c: 45 mmol/mol  (ref: see lab)
+[10 Nov 2026] Creatinine | 92 µmol/L | H
+[10 Nov 2026] eGFR | 75 mL/min/1.73m² |
+[10 Nov 2026] Urine albumin/creatinine ratio (ACR) | 1.4 mg/mmol |
+[10 Nov 2026] Urine dipstick protein | +  |</pre></details></td><td>G2 A1 (eGFR 75)<br>no CKD</td><td class="bad">G2 A2<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="ok">G2 A1<br>no CKD</td></tr><tr><td><details><summary>case530</summary><pre>LABORATORY REPORT          Printed: 2026-11-20
+Patient: Søren Nielsen   Sex: M   Age: 66 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+2026-11-18   Creatinine (serum)                            260 µmol/L
+2026-11-18   eGFR (CKD-EPI 2021)                            23 mL/min/1.73m²
+2026-11-18   Urine albumin/creatinine ratio (ACR)        137.6 mg/mmol
+2026-11-18   Urine dipstick protein                          + 
+2026-11-18   Haemoglobin                                  14.0 g/dL
+2026-11-18   HbA1c                                          36 mmol/mol
+2026-11-18   LDL cholesterol                               4.0 mmol/L</pre></details></td><td>G4 A3 (eGFR 23)<br>possible CKD (repeat test)</td><td class="bad">G4 A3<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="ok">G4 A3<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case531</summary><pre>MyHealth portal export – Sofia Larsen (female, 46)
+Exported 2026-02-08
+
+HbA1c: 40 mmol/mol  (ref: see lab)
+Haemoglobin: 15.0 g/dL  (ref: see lab)
+[2026-02-06] Creatinine | 2.19 mg/dL | H
+[2025-03-04] Creatinine | 2.48 mg/dL | H
+[2026-02-06] eGFR | 27 mL/min/1.73m² |
+[2026-02-06] Urine albumin/creatinine ratio (ACR) | 1.4 mg/mmol |
+[2026-02-06] Albumin (serum) | 38 g/L |
+[2026-02-06] Urea | 10.3 mmol/L |</pre></details></td><td>G4 A1 (eGFR 27)<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="bad">G4 A2<br>CKD</td><td class="ok">G4 A1<br>CKD</td></tr><tr><td><details><summary>case532</summary><pre>DISCHARGE SUMMARY (03.08.2026)
+Patient: Birgit Jensen, F, 59 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 2.69 mg/dL on 29.07.2026; serum creatinine was 2.54 mg/dL on 17.03.2026. Urine: urine ACR 146.2 mg/mmol (29.07.2026). Also: ldl cholesterol 4.5 mmol/L, tsh 1.01 mIU/L, urine dipstick protein ++, crp 12 mg/L, haemoglobin 12.4 g/dL, hba1c 36 mmol/mol.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G4 A3 (eGFR 20)<br>CKD</td><td class="bad">G3b A3<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G4 A3<br>CKD</td></tr><tr><td><details><summary>case533</summary><pre>Dear colleague,
+
+Re: Mikkel Pedersen, 41-year-old man, letter dated 24.06.2026.
+
+He was seen for a routine review of hypertension. Recent bloods: serum creatinine was 1.75 mg/dL on 22.06.2026; serum creatinine was 2.19 mg/dL on 04.12.2025. Urine testing showed urine ACR 6 mg/g (22.06.2026). Other results: albumin (serum) 42 g/L, haemoglobin 15.3 g/dL, sodium 143 mmol/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G3a A1 (eGFR 50)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G3a A1<br>CKD</td></tr><tr><td><details><summary>case534</summary><pre>MyHealth portal export – Peter Nielsen (male, 85)
+Exported 2026-10-18
+
+LDL cholesterol: 2.0 mmol/L  (ref: see lab)
+Urea: 8.0 mmol/L  (ref: see lab)
+[2026-10-16] Creatinine | 2.92 mg/dL | H
+[2026-10-16] Urine albumin/creatinine ratio (ACR) | 10 mg/g |
+[2026-10-16] HbA1c | 55 mmol/mol |
+[2026-10-16] Urine dipstick protein | +  |
+[2026-10-16] Sodium | 142 mmol/L |
+[2026-10-16] Potassium | 5.1 mmol/L |</pre></details></td><td>G4 A1 (eGFR 20)<br>possible CKD (repeat test)</td><td class="bad">G3b A3<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G4 A1<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case535</summary><pre>MyHealth portal export – Anna Lund (female, 65)
+Exported 2026-06-30
+
+TSH: 3.06 mIU/L  (ref: see lab)
+Haemoglobin: 11.6 g/dL  (ref: see lab)
+[2024-11-14] Creatinine | 73 µmol/L | 
+[2026-06-24] Creatinine | 150 µmol/L | H
+[2026-06-24] eGFR | 33 mL/min/1.73m² |
+[2024-11-14] Urine albumin/creatinine ratio (ACR) | 0.5 mg/mmol |
+[2026-06-24] Urine albumin/creatinine ratio (ACR) | 1.0 mg/mmol |
+[2026-06-24] HbA1c | 67 mmol/mol |</pre></details></td><td>G3b A1 (eGFR 33)<br>possible CKD (repeat test)</td><td class="bad">G4 A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G3b A1<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case536</summary><pre>DISCHARGE SUMMARY (02.08.2026)
+Patient: Thomas Lund, M, 45 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 266 µmol/L on 27.07.2026. The lab reported an eGFR of 25 mL/min/1.73m² with the latest sample. Urine: urine albumin 132.4 mg/L with urine creatinine 145.9 mg/dL (07.06.2025), and urine albumin 307.0 mg/L with urine creatinine 139.1 mg/dL (27.07.2026). Also: ldl cholesterol 3.2 mmol/L, hba1c 44 mmol/mol, sodium 140 mmol/L, crp 27 mg/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G4 A2 (eGFR 25)<br>CKD</td><td class="bad">G5 A3<br>CKD</td><td class="bad">G5 A2<br>CKD</td><td class="ok">G4 A2<br>CKD</td></tr><tr><td><details><summary>case537</summary><pre>MyHealth portal export – Jens Juhl (male, 48)
+Exported 2026-03-11
+
+TSH: 2.76 mIU/L  (ref: see lab)
+LDL cholesterol: 3.9 mmol/L  (ref: see lab)
+[2026-03-05] Creatinine | 100 µmol/L | H
+[2025-07-27] Urine albumin/creatinine ratio (ACR) | 168 mg/g |
+[2026-03-05] Urine albumin/creatinine ratio (ACR) | 161 mg/g |
+[2026-03-05] CRP | 5 mg/L |</pre></details></td><td>G2 A2 (eGFR 80)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G2 A2<br>CKD</td></tr><tr><td><details><summary>case538</summary><pre>LABORATORY REPORT          Printed: 2026-02-26
+Patient: Birgit Nielsen   Sex: F   Age: 52 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+2026-02-20   Creatinine (serum)                             86 µmol/L
+2024-06-25   Creatinine (serum)                             80 µmol/L
+2026-02-20   Urine albumin/creatinine ratio (ACR)           21 mg/g
+2026-02-20   Haemoglobin                                  13.7 g/dL
+2026-02-20   CRP                                             1 mg/L
+2026-02-20   Urea                                         15.0 mmol/L
+2026-02-20   TSH                                          1.89 mIU/L
+2026-02-20   Albumin (serum)                                37 g/L</pre></details></td><td>G2 A1 (eGFR 70)<br>no CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G2 A2<br>CKD</td><td class="bad">None None<br>None</td></tr><tr><td><details><summary>case539</summary><pre>MyHealth portal export – Mikkel Bech (male, 83)
+Exported 2026-03-28
+
+Sodium: 134 mmol/L  (ref: see lab)
+CRP: 14 mg/L  (ref: see lab)
+[2026-03-27] Creatinine | 1.66 mg/dL | H
+[2026-03-27] Urine albumin/creatinine ratio (ACR) | 139.3 mg/mmol |
+[2024-12-02] Urine albumin/creatinine ratio (ACR) | 84.3 mg/mmol |
+[2026-03-27] HbA1c | 61 mmol/mol |</pre></details></td><td>G3b A3 (eGFR 41)<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G3b A3<br>CKD</td></tr><tr><td><details><summary>case540</summary><pre>MyHealth portal export – Anna Lund (female, 52)
+Exported 2026-04-22
+
+Urea: 6.3 mmol/L  (ref: see lab)
+Albumin (serum): 36 g/L  (ref: see lab)
+[2026-04-16] Creatinine | 0.95 mg/dL | 
+[2026-04-16] Urine albumin/creatinine ratio (ACR) | 4 mg/g |
+[2026-04-16] Potassium | 4.5 mmol/L |
+[2026-04-16] TSH | 2.20 mIU/L |
+[2026-04-16] Haemoglobin | 13.8 g/dL |
+[2026-04-16] LDL cholesterol | 4.3 mmol/L |</pre></details></td><td>G2 A1 (eGFR 72)<br>no CKD</td><td class="bad">G1 A1<br>no CKD</td><td class="bad">G2 A2<br>CKD</td><td class="ok">G2 A1<br>no CKD</td></tr><tr><td><details><summary>case541</summary><pre>MyHealth portal export – Anna Bech (female, 49)
+Exported 08.11.2026
+
+Haemoglobin: 11.2 g/dL  (ref: see lab)
+TSH: 1.46 mIU/L  (ref: see lab)
+[02.11.2026] Creatinine | 65 µmol/L | 
+[02.11.2026] eGFR | 100 mL/min/1.73m² |
+[02.11.2026] Urine albumin/creatinine ratio (ACR) | 14 mg/g |
+[02.11.2026] HbA1c | 59 mmol/mol |</pre></details></td><td>G1 A1 (eGFR 100)<br>no CKD</td><td class="bad">G1 A2<br>possible CKD (repeat test)</td><td class="ok">G1 A1<br>no CKD</td><td class="ok">G1 A1<br>no CKD</td></tr><tr><td><details><summary>case542</summary><pre>LABORATORY REPORT          Printed: 23 Aug 2026
+Patient: Eva Lund   Sex: F   Age: 75 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+25 Jun 2026  Creatinine (serum)                             92 µmol/L
+21 Aug 2026  Creatinine (serum)                             97 µmol/L
+21 Aug 2026  Urine albumin                               105.2 mg/L
+21 Aug 2026  Urine creatinine                             63.3 mg/dL
+21 Aug 2026  Urea                                         15.6 mmol/L
+21 Aug 2026  HbA1c                                          68 mmol/mol
+21 Aug 2026  Albumin (serum)                                38 g/L</pre></details></td><td>G3a A2 (eGFR 53)<br>possible CKD (repeat test)</td><td class="bad">G2 A2<br>possible CKD (repeat test)</td><td class="bad">G3a A2<br>CKD</td><td class="ok">G3a A2<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case543</summary><pre>Dear colleague,
+
+Re: Lars Bech, 69-year-old man, letter dated 03.06.2026.
+
+He was seen for a routine review of hypertension. Recent bloods: serum creatinine was 161 µmol/L on 02.06.2026. The lab reported an eGFR of 40 mL/min/1.73m² with the latest sample. Urine testing showed urine albumin 1268.6 mg/L with urine creatinine 14.1 mmol/L (02.06.2026), and urine albumin 1963.8 mg/L with urine creatinine 13.6 mmol/L (09.01.2026). Other results: crp 12 mg/L, urea 12.5 mmol/L, albumin (serum) 33 g/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G3b A3 (eGFR 40)<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="bad">G4 A3<br>CKD</td><td class="ok">G3b A3<br>CKD</td></tr><tr><td><details><summary>case544</summary><pre>MyHealth portal export – Birgit Lund (female, 83)
+Exported 2026-07-14
+
+Urea: 17.5 mmol/L  (ref: see lab)
+Sodium: 134 mmol/L  (ref: see lab)
+[2026-07-12] Creatinine | 68 µmol/L | 
+[2026-07-12] eGFR | 77 mL/min/1.73m² |
+[2026-07-12] Urine albumin/creatinine ratio (ACR) | 68.5 mg/mmol |
+[2025-04-15] Urine albumin/creatinine ratio (ACR) | 130.9 mg/mmol |
+[2026-07-12] HbA1c | 61 mmol/mol |</pre></details></td><td>G2 A3 (eGFR 77)<br>CKD</td><td class="bad">G3a A2<br>possible CKD (repeat test)</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G2 A3<br>CKD</td></tr><tr><td><details><summary>case545</summary><pre>LABORATORY REPORT          Printed: 28 Aug 2026
+Patient: Ingrid Andersen   Sex: F   Age: 76 y
+
+Date         Test                                       Result Unit
+----------------------------------------------------------------------
+24 Aug 2026  Creatinine (serum)                             91 µmol/L
+24 Aug 2026  eGFR (CKD-EPI 2021)                            56 mL/min/1.73m²
+24 Aug 2026  Urine albumin/creatinine ratio (ACR)           97 mg/g
+26 Nov 2025  Urine albumin/creatinine ratio (ACR)          100 mg/g
+24 Aug 2026  HbA1c                                          44 mmol/mol
+24 Aug 2026  Sodium                                        138 mmol/L
+24 Aug 2026  CRP                                            29 mg/L
+24 Aug 2026  LDL cholesterol                               4.6 mmol/L
+24 Aug 2026  TSH                                          3.38 mIU/L</pre></details></td><td>G3a A2 (eGFR 56)<br>CKD</td><td class="ok">G3a A2<br>CKD</td><td class="ok">G3a A2<br>CKD</td><td class="ok">G3a A2<br>CKD</td></tr><tr><td><details><summary>case546</summary><pre>MyHealth portal export – Thomas Berg (male, 62)
+Exported 2026-10-09
+
+Sodium: 138 mmol/L  (ref: see lab)
+TSH: 2.58 mIU/L  (ref: see lab)
+[2025-06-27] Creatinine | 90 µmol/L | 
+[2026-10-03] Creatinine | 179 µmol/L | H
+[2026-10-03] eGFR | 36 mL/min/1.73m² |
+[2025-06-27] Urine albumin | 28.9 mg/L |
+[2025-06-27] Urine creatinine | 14.7 mmol/L |
+[2026-10-03] Urine albumin | 37.3 mg/L |
+[2026-10-03] Urine creatinine | 6.5 mmol/L |
+[2026-10-03] Urea | 8.3 mmol/L |
+[2026-10-03] Albumin (serum) | 43 g/L |
+[2026-10-03] Haemoglobin | 13.4 g/dL |
+[2026-10-03] CRP | 19 mg/L |</pre></details></td><td>G3b A2 (eGFR 36)<br>possible CKD (repeat test)</td><td class="bad">G3b A2<br>CKD</td><td class="bad">G4 A2<br>CKD</td><td class="bad">G3b A3<br>possible CKD (repeat test)</td></tr><tr><td><details><summary>case547</summary><pre>DISCHARGE SUMMARY (2026-05-22)
+Patient: Ida Andersen, F, 51 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 81 µmol/L on 2026-05-19. Urine: urine ACR 1.9 mg/mmol (2026-05-19). Also: potassium 4.1 mmol/L, crp 27 mg/L, urea 5.1 mmol/L, albumin (serum) 44 g/L, tsh 3.75 mIU/L.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G2 A1 (eGFR 76)<br>no CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G3b A2<br>CKD</td><td class="ok">G2 A1<br>no CKD</td></tr><tr><td><details><summary>case548</summary><pre>DISCHARGE SUMMARY (27 Jul 2026)
+Patient: Thomas Bech, M, 59 years
+
+Admitted with a chest infection, treated with oral antibiotics. Labs during and before admission: serum creatinine was 1.65 mg/dL on 25 Dec 2024; serum creatinine was 0.62 mg/dL on 22 Jul 2026. The lab reported an eGFR of 110 mL/min/1.73m² with the latest sample. Urine: urine ACR 10 mg/g (22 Jul 2026). Also: crp 6 mg/L, sodium 143 mmol/L, ldl cholesterol 3.5 mmol/L, urea 14.1 mmol/L, urine dipstick protein trace.
+Plan: GP follow-up of kidney function.</pre></details></td><td>G1 A1 (eGFR 110)<br>no CKD</td><td class="bad">G3a A2<br>CKD</td><td class="bad">G2 A1<br>CKD</td><td class="ok">G1 A1<br>no CKD</td></tr><tr><td><details><summary>case549</summary><pre>Dear colleague,
+
+Re: Eva Holm, 88-year-old woman, letter dated 17.01.2026.
+
+She was seen for a routine review of hypertension. Recent bloods: serum creatinine was 91 µmol/L on 18.11.2025; serum creatinine was 94 µmol/L on 11.01.2026. The lab reported an eGFR of 50 mL/min/1.73m² with the latest sample. Urine testing showed urine ACR 180 mg/g (11.01.2026). Other results: urea 5.3 mmol/L, sodium 139 mmol/L, crp 20 mg/L, albumin (serum) 32 g/L.
+
+Please review kidney function at your discretion.
+
+Kind regards,
+Dr. Example</pre></details></td><td>G3a A2 (eGFR 50)<br>possible CKD (repeat test)</td><td class="bad">G3b A2<br>CKD</td><td class="bad">G3b A3<br>CKD</td><td class="bad">None None<br>None</td></tr></table>
+</body></html>

@@ -1,0 +1,176 @@
+{
+  "task": "kdigo",
+  "n_reports": 50,
+  "n_runs": 250,
+  "min_cell": 3,
+  "steps": {
+    "patient": {
+      "runs": 250,
+      "retried": 0,
+      "issues_first_try": {},
+      "issues_after_retries": {},
+      "by_feature": []
+    },
+    "creatinine": {
+      "runs": 250,
+      "retried": 0,
+      "issues_first_try": {},
+      "issues_after_retries": {},
+      "by_feature": []
+    },
+    "albuminuria": {
+      "runs": 250,
+      "retried": 55,
+      "issues_first_try": {
+        "number_not_in_evidence": 35,
+        "missing_value": 21
+      },
+      "issues_after_retries": {
+        "number_not_in_evidence": 33,
+        "missing_value": 9,
+        "unparsed_json": 1
+      },
+      "by_feature": [
+        {
+          "feature": "creatinine unit",
+          "value": "mg/dL",
+          "issue": "missing_value",
+          "count": 11,
+          "of_runs": 90
+        },
+        {
+          "feature": "creatinine unit",
+          "value": "mg/dL",
+          "issue": "number_not_in_evidence",
+          "count": 5,
+          "of_runs": 90
+        },
+        {
+          "feature": "creatinine unit",
+          "value": "umol/L",
+          "issue": "missing_value",
+          "count": 10,
+          "of_runs": 160
+        },
+        {
+          "feature": "creatinine unit",
+          "value": "umol/L",
+          "issue": "number_not_in_evidence",
+          "count": 30,
+          "of_runs": 160
+        },
+        {
+          "feature": "date style",
+          "value": "ISO",
+          "issue": "missing_value",
+          "count": 11,
+          "of_runs": 105
+        },
+        {
+          "feature": "date style",
+          "value": "ISO",
+          "issue": "number_not_in_evidence",
+          "count": 10,
+          "of_runs": 105
+        },
+        {
+          "feature": "date style",
+          "value": "day.month.year",
+          "issue": "missing_value",
+          "count": 6,
+          "of_runs": 85
+        },
+        {
+          "feature": "date style",
+          "value": "day.month.year",
+          "issue": "number_not_in_evidence",
+          "count": 15,
+          "of_runs": 85
+        },
+        {
+          "feature": "date style",
+          "value": "written month",
+          "issue": "missing_value",
+          "count": 4,
+          "of_runs": 60
+        },
+        {
+          "feature": "date style",
+          "value": "written month",
+          "issue": "number_not_in_evidence",
+          "count": 10,
+          "of_runs": 60
+        },
+        {
+          "feature": "layout",
+          "value": "prose",
+          "issue": "missing_value",
+          "count": 5,
+          "of_runs": 115
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "missing_value",
+          "count": 16,
+          "of_runs": 135
+        },
+        {
+          "feature": "layout",
+          "value": "table or list",
+          "issue": "number_not_in_evidence",
+          "count": 35,
+          "of_runs": 135
+        },
+        {
+          "feature": "older results listed",
+          "value": "yes",
+          "issue": "missing_value",
+          "count": 21,
+          "of_runs": 215
+        },
+        {
+          "feature": "older results listed",
+          "value": "yes",
+          "issue": "number_not_in_evidence",
+          "count": 35,
+          "of_runs": 215
+        },
+        {
+          "feature": "urine ratio given as",
+          "value": "mg/g",
+          "issue": "missing_value",
+          "count": 9,
+          "of_runs": 90
+        },
+        {
+          "feature": "urine ratio given as",
+          "value": "mg/mmol",
+          "issue": "missing_value",
+          "count": 11,
+          "of_runs": 105
+        },
+        {
+          "feature": "urine ratio given as",
+          "value": "separate albumin and creatinine",
+          "issue": "number_not_in_evidence",
+          "count": 35,
+          "of_runs": 55
+        }
+      ]
+    }
+  },
+  "runs_disagree_on": {
+    "g_category": 3,
+    "a_category": 3,
+    "ckd_status": 3,
+    "risk": 3
+  },
+  "flagged_for_review": 9,
+  "flag_reasons": {
+    "self-check failed": 8,
+    "no usable answer": 1,
+    "runs disagree": 2
+  },
+  "note": "Counts only, from self-checks on private reports. No report text, values, dates or identifiers."
+}

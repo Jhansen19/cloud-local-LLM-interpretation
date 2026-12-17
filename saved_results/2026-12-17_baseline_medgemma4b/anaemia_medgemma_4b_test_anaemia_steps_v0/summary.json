@@ -1,0 +1,1451 @@
+{
+  "meta": {
+    "task": "anaemia",
+    "title": "WHO anaemia classification",
+    "model": "medgemma:4b",
+    "split": "test",
+    "runs": 5,
+    "prompts": "anaemia_steps_v0.json",
+    "n_cases": 50,
+    "min_agreement": 0.8
+  },
+  "summary": {
+    "local_only": {
+      "n": 50,
+      "fields": {
+        "group": {
+          "accuracy": {
+            "value": 0.54,
+            "k": 27,
+            "n": 50,
+            "ci_low": 0.40398634328388083,
+            "ci_high": 0.6703056539821737
+          },
+          "kappa": 0.4748858447488585,
+          "macro_f1": 0.5325102880658437,
+          "per_class": {
+            "child 6-23 months": {
+              "support": 4,
+              "predicted": 1,
+              "precision": 1.0,
+              "recall": 0.25,
+              "specificity": 1.0,
+              "f1": 0.4
+            },
+            "child 24-59 months": {
+              "support": 4,
+              "predicted": 5,
+              "precision": 0.6,
+              "recall": 0.75,
+              "specificity": 0.9565217391304348,
+              "f1": 0.6666666666666665
+            },
+            "child 5-11 years": {
+              "support": 4,
+              "predicted": 6,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "specificity": 0.9565217391304348,
+              "f1": 0.8
+            },
+            "child 12-14 years": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "non-pregnant woman 15+ years": {
+              "support": 9,
+              "predicted": 18,
+              "precision": 0.4444444444444444,
+              "recall": 0.8888888888888888,
+              "specificity": 0.7560975609756098,
+              "f1": 0.5925925925925926
+            },
+            "man 15+ years": {
+              "support": 5,
+              "predicted": 3,
+              "precision": 1.0,
+              "recall": 0.6,
+              "specificity": 1.0,
+              "f1": 0.7499999999999999
+            },
+            "pregnant, first trimester": {
+              "support": 5,
+              "predicted": 11,
+              "precision": 0.18181818181818182,
+              "recall": 0.4,
+              "specificity": 0.8,
+              "f1": 0.25000000000000006
+            },
+            "pregnant, second trimester": {
+              "support": 9,
+              "predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "specificity": 1.0,
+              "f1": 0.0
+            },
+            "pregnant, third trimester": {
+              "support": 5,
+              "predicted": 1,
+              "precision": 1.0,
+              "recall": 0.2,
+              "specificity": 1.0,
+              "f1": 0.33333333333333337
+            }
+          },
+          "confusion": {
+            "child 6-23 months": {
+              "child 5-11 years": 1,
+              "child 24-59 months": 2,
+              "child 6-23 months": 1
+            },
+            "child 24-59 months": {
+              "child 5-11 years": 1,
+              "child 24-59 months": 3
+            },
+            "child 5-11 years": {
+              "child 5-11 years": 4
+            },
+            "child 12-14 years": {
+              "child 12-14 years": 5
+            },
+            "non-pregnant woman 15+ years": {
+              "non-pregnant woman 15+ years": 8,
+              "pregnant, first trimester": 1
+            },
+            "man 15+ years": {
+              "man 15+ years": 3,
+              "non-pregnant woman 15+ years": 2
+            },
+            "pregnant, first trimester": {
+              "pregnant, first trimester": 2,
+              "non-pregnant woman 15+ years": 3
+            },
+            "pregnant, second trimester": {
+              "pregnant, first trimester": 6,
+              "non-pregnant woman 15+ years": 3
+            },
+            "pregnant, third trimester": {
+              "pregnant, third trimester": 1,
+              "non-pregnant woman 15+ years": 2,
+              "pregnant, first trimester": 2
+            }
+          }
+        },
+        "severity": {
+          "accuracy": {
+            "value": 0.44,
+            "k": 22,
+            "n": 50,
+            "ci_low": 0.3116198721023534,
+            "ci_high": 0.5769421319985648
+          },
+          "kappa": 0.23329682365826945,
+          "macro_f1": 0.4220102813852814,
+          "per_class": {
+            "no anaemia": {
+              "support": 17,
+              "predicted": 15,
+              "precision": 0.6,
+              "recall": 0.5294117647058824,
+              "specificity": 0.8181818181818182,
+              "f1": 0.5625
+            },
+            "mild": {
+              "support": 19,
+              "predicted": 14,
+              "precision": 0.42857142857142855,
+              "recall": 0.3157894736842105,
+              "specificity": 0.7419354838709677,
+              "f1": 0.36363636363636365
+            },
+            "moderate": {
+              "support": 9,
+              "predicted": 12,
+              "precision": 0.4166666666666667,
+              "recall": 0.5555555555555556,
+              "specificity": 0.8292682926829268,
+              "f1": 0.4761904761904762
+            },
+            "severe": {
+              "support": 5,
+              "predicted": 9,
+              "precision": 0.2222222222222222,
+              "recall": 0.4,
+              "specificity": 0.8444444444444444,
+              "f1": 0.2857142857142857
+            }
+          },
+          "confusion": {
+            "no anaemia": {
+              "no anaemia": 9,
+              "severe": 3,
+              "mild": 3,
+              "moderate": 2
+            },
+            "mild": {
+              "moderate": 4,
+              "mild": 6,
+              "severe": 3,
+              "no anaemia": 6
+            },
+            "moderate": {
+              "moderate": 5,
+              "mild": 3,
+              "severe": 1
+            },
+            "severe": {
+              "mild": 2,
+              "moderate": 1,
+              "severe": 2
+            }
+          }
+        }
+      },
+      "binary": [
+        {
+          "name": "Anaemia (any severity)",
+          "tp": 27,
+          "fn": 6,
+          "fp": 8,
+          "tn": 9,
+          "sensitivity": {
+            "value": 0.8181818181818182,
+            "k": 27,
+            "n": 33,
+            "ci_low": 0.656114329507048,
+            "ci_high": 0.9138934877430174
+          },
+          "specificity": {
+            "value": 0.5294117647058824,
+            "k": 9,
+            "n": 17,
+            "ci_low": 0.30962897311549487,
+            "ci_high": 0.738351988039119
+          },
+          "ppv": {
+            "value": 0.7714285714285715,
+            "k": 27,
+            "n": 35,
+            "ci_low": 0.6098236221989801,
+            "ci_high": 0.879342632538209
+          },
+          "npv": {
+            "value": 0.6,
+            "k": 9,
+            "n": 15,
+            "ci_low": 0.357464427565077,
+            "ci_high": 0.8017577191740534
+          }
+        },
+        {
+          "name": "Moderate or severe anaemia",
+          "tp": 9,
+          "fn": 5,
+          "fp": 12,
+          "tn": 24,
+          "sensitivity": {
+            "value": 0.6428571428571429,
+            "k": 9,
+            "n": 14,
+            "ci_low": 0.3876400468214042,
+            "ci_high": 0.8365550926279727
+          },
+          "specificity": {
+            "value": 0.6666666666666666,
+            "k": 24,
+            "n": 36,
+            "ci_low": 0.5033369709296683,
+            "ci_high": 0.7978557522541395
+          },
+          "ppv": {
+            "value": 0.42857142857142855,
+            "k": 9,
+            "n": 21,
+            "ci_low": 0.24469699486521043,
+            "ci_high": 0.6345378370296754
+          },
+          "npv": {
+            "value": 0.8275862068965517,
+            "k": 24,
+            "n": 29,
+            "ci_low": 0.6545119942718488,
+            "ci_high": 0.9240225472852007
+          }
+        },
+        {
+          "name": "Severe anaemia",
+          "tp": 2,
+          "fn": 3,
+          "fp": 7,
+          "tn": 38,
+          "sensitivity": {
+            "value": 0.4,
+            "k": 2,
+            "n": 5,
+            "ci_low": 0.1176182311592533,
+            "ci_high": 0.769280067791163
+          },
+          "specificity": {
+            "value": 0.8444444444444444,
+            "k": 38,
+            "n": 45,
+            "ci_low": 0.712158094887512,
+            "ci_high": 0.9225467468867133
+          },
+          "ppv": {
+            "value": 0.2222222222222222,
+            "k": 2,
+            "n": 9,
+            "ci_low": 0.06322376231222723,
+            "ci_high": 0.5474166563271946
+          },
+          "npv": {
+            "value": 0.926829268292683,
+            "k": 38,
+            "n": 41,
+            "ci_low": 0.8057225998278872,
+            "ci_high": 0.9748026267474359
+          }
+        }
+      ],
+      "selective": {
+        "coverage": {
+          "value": 0.66,
+          "k": 33,
+          "n": 50,
+          "ci_low": 0.5215356854148285,
+          "ci_high": 0.7756323036493895
+        },
+        "accuracy_auto": {
+          "value": 0.2727272727272727,
+          "k": 9,
+          "n": 33,
+          "ci_low": 0.15067272656322814,
+          "ci_high": 0.44217883254386814
+        },
+        "errors_caught": {
+          "value": 0.35135135135135137,
+          "k": 13,
+          "n": 37,
+          "ci_low": 0.2182540663110087,
+          "ci_high": 0.5124127048243043
+        },
+        "false_alarms": {
+          "value": 0.3076923076923077,
+          "k": 4,
+          "n": 13,
+          "ci_low": 0.12680497161618087,
+          "ci_high": 0.5763111218666236
+        },
+        "reasons": {
+          "runs disagree": 17
+        }
+      },
+      "consistency": {
+        "mean_agreement": 0.7959999999999999,
+        "all_runs_identical": {
+          "value": 0.46,
+          "k": 23,
+          "n": 50,
+          "ci_low": 0.3296943460178263,
+          "ci_high": 0.5960136567161192
+        }
+      },
+      "full": {
+        "value": 0.26,
+        "k": 13,
+        "n": 50,
+        "ci_low": 0.15871379651367384,
+        "ci_high": 0.3955342198899992
+      },
+      "no_answer": 0,
+      "steps": {}
+    },
+    "local_guideline": {
+      "n": 50,
+      "fields": {
+        "group": {
+          "accuracy": {
+            "value": 0.7,
+            "k": 35,
+            "n": 50,
+            "ci_low": 0.562493877226366,
+            "ci_high": 0.8089661091039063
+          },
+          "kappa": 0.6518105849582172,
+          "macro_f1": 0.6321308321308321,
+          "per_class": {
+            "child 6-23 months": {
+              "support": 4,
+              "predicted": 1,
+              "precision": 1.0,
+              "recall": 0.25,
+              "specificity": 1.0,
+              "f1": 0.4
+            },
+            "child 24-59 months": {
+              "support": 4,
+              "predicted": 7,
+              "precision": 0.5714285714285714,
+              "recall": 1.0,
+              "specificity": 0.9347826086956522,
+              "f1": 0.7272727272727273
+            },
+            "child 5-11 years": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 0.75,
+              "recall": 0.75,
+              "specificity": 0.9782608695652174,
+              "f1": 0.75
+            },
+            "child 12-14 years": {
+              "support": 5,
+              "predicted": 3,
+              "precision": 1.0,
+              "recall": 0.6,
+              "specificity": 1.0,
+              "f1": 0.7499999999999999
+            },
+            "non-pregnant woman 15+ years": {
+              "support": 9,
+              "predicted": 12,
+              "precision": 0.6666666666666666,
+              "recall": 0.8888888888888888,
+              "specificity": 0.9024390243902439,
+              "f1": 0.761904761904762
+            },
+            "man 15+ years": {
+              "support": 5,
+              "predicted": 3,
+              "precision": 1.0,
+              "recall": 0.6,
+              "specificity": 1.0,
+              "f1": 0.7499999999999999
+            },
+            "pregnant, first trimester": {
+              "support": 5,
+              "predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "specificity": 1.0,
+              "f1": 0.0
+            },
+            "pregnant, second trimester": {
+              "support": 9,
+              "predicted": 15,
+              "precision": 0.6,
+              "recall": 1.0,
+              "specificity": 0.8536585365853658,
+              "f1": 0.7499999999999999
+            },
+            "pregnant, third trimester": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 0.8,
+              "recall": 0.8,
+              "specificity": 0.9777777777777777,
+              "f1": 0.8000000000000002
+            }
+          },
+          "confusion": {
+            "child 6-23 months": {
+              "child 24-59 months": 3,
+              "child 6-23 months": 1
+            },
+            "child 24-59 months": {
+              "child 24-59 months": 4
+            },
+            "child 5-11 years": {
+              "child 5-11 years": 3,
+              "non-pregnant woman 15+ years": 1
+            },
+            "child 12-14 years": {
+              "non-pregnant woman 15+ years": 1,
+              "child 12-14 years": 3,
+              "child 5-11 years": 1
+            },
+            "non-pregnant woman 15+ years": {
+              "non-pregnant woman 15+ years": 8,
+              "pregnant, third trimester": 1
+            },
+            "man 15+ years": {
+              "man 15+ years": 3,
+              "non-pregnant woman 15+ years": 2
+            },
+            "pregnant, first trimester": {
+              "pregnant, second trimester": 5
+            },
+            "pregnant, second trimester": {
+              "pregnant, second trimester": 9
+            },
+            "pregnant, third trimester": {
+              "pregnant, third trimester": 4,
+              "pregnant, second trimester": 1
+            }
+          }
+        },
+        "severity": {
+          "accuracy": {
+            "value": 0.42,
+            "k": 21,
+            "n": 50,
+            "ci_low": 0.2937479723456693,
+            "ci_high": 0.5576680331222217
+          },
+          "kappa": 0.18263810597519728,
+          "macro_f1": 0.3685198469631755,
+          "per_class": {
+            "no anaemia": {
+              "support": 17,
+              "predicted": 13,
+              "precision": 0.5384615384615384,
+              "recall": 0.4117647058823529,
+              "specificity": 0.8181818181818182,
+              "f1": 0.4666666666666667
+            },
+            "mild": {
+              "support": 19,
+              "predicted": 22,
+              "precision": 0.45454545454545453,
+              "recall": 0.5263157894736842,
+              "specificity": 0.6129032258064516,
+              "f1": 0.4878048780487805
+            },
+            "moderate": {
+              "support": 9,
+              "predicted": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.1111111111111111,
+              "specificity": 0.9512195121951219,
+              "f1": 0.16666666666666666
+            },
+            "severe": {
+              "support": 5,
+              "predicted": 12,
+              "precision": 0.25,
+              "recall": 0.6,
+              "specificity": 0.8,
+              "f1": 0.35294117647058826
+            }
+          },
+          "confusion": {
+            "no anaemia": {
+              "no anaemia": 7,
+              "mild": 5,
+              "moderate": 1,
+              "severe": 4
+            },
+            "mild": {
+              "mild": 10,
+              "severe": 3,
+              "no anaemia": 6
+            },
+            "moderate": {
+              "moderate": 1,
+              "mild": 6,
+              "severe": 2
+            },
+            "severe": {
+              "severe": 3,
+              "moderate": 1,
+              "mild": 1
+            }
+          }
+        }
+      },
+      "binary": [
+        {
+          "name": "Anaemia (any severity)",
+          "tp": 27,
+          "fn": 6,
+          "fp": 10,
+          "tn": 7,
+          "sensitivity": {
+            "value": 0.8181818181818182,
+            "k": 27,
+            "n": 33,
+            "ci_low": 0.656114329507048,
+            "ci_high": 0.9138934877430174
+          },
+          "specificity": {
+            "value": 0.4117647058823529,
+            "k": 7,
+            "n": 17,
+            "ci_low": 0.21610786039131383,
+            "ci_high": 0.6399492561448447
+          },
+          "ppv": {
+            "value": 0.7297297297297297,
+            "k": 27,
+            "n": 37,
+            "ci_low": 0.5702152452607867,
+            "ci_high": 0.8460270175300932
+          },
+          "npv": {
+            "value": 0.5384615384615384,
+            "k": 7,
+            "n": 13,
+            "ci_low": 0.2914343243183205,
+            "ci_high": 0.7679424569851186
+          }
+        },
+        {
+          "name": "Moderate or severe anaemia",
+          "tp": 7,
+          "fn": 7,
+          "fp": 8,
+          "tn": 28,
+          "sensitivity": {
+            "value": 0.5,
+            "k": 7,
+            "n": 14,
+            "ci_low": 0.2679886791947528,
+            "ci_high": 0.7320113208052472
+          },
+          "specificity": {
+            "value": 0.7777777777777778,
+            "k": 28,
+            "n": 36,
+            "ci_low": 0.6191498017214091,
+            "ci_high": 0.882838070251604
+          },
+          "ppv": {
+            "value": 0.4666666666666667,
+            "k": 7,
+            "n": 15,
+            "ci_low": 0.24809225259746442,
+            "ci_high": 0.6988336984894921
+          },
+          "npv": {
+            "value": 0.8,
+            "k": 28,
+            "n": 35,
+            "ci_low": 0.6410806339053748,
+            "ci_high": 0.899576805540992
+          }
+        },
+        {
+          "name": "Severe anaemia",
+          "tp": 3,
+          "fn": 2,
+          "fp": 9,
+          "tn": 36,
+          "sensitivity": {
+            "value": 0.6,
+            "k": 3,
+            "n": 5,
+            "ci_low": 0.23071993220883708,
+            "ci_high": 0.8823817688407467
+          },
+          "specificity": {
+            "value": 0.8,
+            "k": 36,
+            "n": 45,
+            "ci_low": 0.6617674868607056,
+            "ci_high": 0.8910399559749099
+          },
+          "ppv": {
+            "value": 0.25,
+            "k": 3,
+            "n": 12,
+            "ci_low": 0.08894003962896138,
+            "ci_high": 0.53231033912066
+          },
+          "npv": {
+            "value": 0.9473684210526315,
+            "k": 36,
+            "n": 38,
+            "ci_low": 0.8271423311893115,
+            "ci_high": 0.9854460975514631
+          }
+        }
+      ],
+      "selective": {
+        "coverage": {
+          "value": 0.62,
+          "k": 31,
+          "n": 50,
+          "ci_low": 0.4815019502239357,
+          "ci_high": 0.7413740415742278
+        },
+        "accuracy_auto": {
+          "value": 0.3225806451612903,
+          "k": 10,
+          "n": 31,
+          "ci_low": 0.18569230747313034,
+          "ci_high": 0.49859314440049185
+        },
+        "errors_caught": {
+          "value": 0.43243243243243246,
+          "k": 16,
+          "n": 37,
+          "ci_low": 0.2867148684035131,
+          "ci_high": 0.5908609366579929
+        },
+        "false_alarms": {
+          "value": 0.23076923076923078,
+          "k": 3,
+          "n": 13,
+          "ci_low": 0.08179379092465713,
+          "ci_high": 0.5025687399512693
+        },
+        "reasons": {
+          "runs disagree": 19
+        }
+      },
+      "consistency": {
+        "mean_agreement": 0.7879999999999999,
+        "all_runs_identical": {
+          "value": 0.38,
+          "k": 19,
+          "n": 50,
+          "ci_low": 0.2586259584257722,
+          "ci_high": 0.5184980497760643
+        }
+      },
+      "full": {
+        "value": 0.26,
+        "k": 13,
+        "n": 50,
+        "ci_low": 0.15871379651367384,
+        "ci_high": 0.3955342198899992
+      },
+      "no_answer": 0,
+      "steps": {}
+    },
+    "orchestrated": {
+      "n": 50,
+      "fields": {
+        "group": {
+          "accuracy": {
+            "value": 0.94,
+            "k": 47,
+            "n": 50,
+            "ci_low": 0.8378265662912299,
+            "ci_high": 0.9793854036353695
+          },
+          "kappa": 0.9315381104518484,
+          "macro_f1": 0.9576615831517792,
+          "per_class": {
+            "child 6-23 months": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 24-59 months": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 5-11 years": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 12-14 years": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "non-pregnant woman 15+ years": {
+              "support": 9,
+              "predicted": 11,
+              "precision": 0.8181818181818182,
+              "recall": 1.0,
+              "specificity": 0.9512195121951219,
+              "f1": 0.9
+            },
+            "man 15+ years": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "pregnant, first trimester": {
+              "support": 5,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 0.8,
+              "specificity": 1.0,
+              "f1": 0.888888888888889
+            },
+            "pregnant, second trimester": {
+              "support": 9,
+              "predicted": 8,
+              "precision": 1.0,
+              "recall": 0.8888888888888888,
+              "specificity": 1.0,
+              "f1": 0.9411764705882353
+            },
+            "pregnant, third trimester": {
+              "support": 5,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 0.8,
+              "specificity": 1.0,
+              "f1": 0.888888888888889
+            }
+          },
+          "confusion": {
+            "child 6-23 months": {
+              "child 6-23 months": 4
+            },
+            "child 24-59 months": {
+              "child 24-59 months": 4
+            },
+            "child 5-11 years": {
+              "child 5-11 years": 4
+            },
+            "child 12-14 years": {
+              "child 12-14 years": 5
+            },
+            "non-pregnant woman 15+ years": {
+              "non-pregnant woman 15+ years": 9
+            },
+            "man 15+ years": {
+              "man 15+ years": 5
+            },
+            "pregnant, first trimester": {
+              "pregnant, first trimester": 4,
+              "non-pregnant woman 15+ years": 1
+            },
+            "pregnant, second trimester": {
+              "pregnant, second trimester": 8,
+              "non-pregnant woman 15+ years": 1
+            },
+            "pregnant, third trimester": {
+              "pregnant, third trimester": 4,
+              "null": 1
+            }
+          }
+        },
+        "severity": {
+          "accuracy": {
+            "value": 0.96,
+            "k": 48,
+            "n": 50,
+            "ci_low": 0.8653966212204534,
+            "ci_high": 0.9889613473391734
+          },
+          "kappa": 0.9434708875070661,
+          "macro_f1": 0.971217105263158,
+          "per_class": {
+            "no anaemia": {
+              "support": 17,
+              "predicted": 15,
+              "precision": 1.0,
+              "recall": 0.8823529411764706,
+              "specificity": 1.0,
+              "f1": 0.9375
+            },
+            "mild": {
+              "support": 19,
+              "predicted": 19,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "moderate": {
+              "support": 9,
+              "predicted": 10,
+              "precision": 0.9,
+              "recall": 1.0,
+              "specificity": 0.975609756097561,
+              "f1": 0.9473684210526316
+            },
+            "severe": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion": {
+            "no anaemia": {
+              "no anaemia": 15,
+              "moderate": 1,
+              "null": 1
+            },
+            "mild": {
+              "mild": 19
+            },
+            "moderate": {
+              "moderate": 9
+            },
+            "severe": {
+              "severe": 5
+            }
+          }
+        }
+      },
+      "binary": [
+        {
+          "name": "Anaemia (any severity)",
+          "tp": 33,
+          "fn": 0,
+          "fp": 1,
+          "tn": 16,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 33,
+            "n": 33,
+            "ci_low": 0.8957265699643882,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 0.9411764705882353,
+            "k": 16,
+            "n": 17,
+            "ci_low": 0.730174547964372,
+            "ci_high": 0.9895398693548358
+          },
+          "ppv": {
+            "value": 0.9705882352941176,
+            "k": 33,
+            "n": 34,
+            "ci_low": 0.8508409778365519,
+            "ci_high": 0.9947892280744034
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 16,
+            "n": 16,
+            "ci_low": 0.8063865817272802,
+            "ci_high": 1.0
+          }
+        },
+        {
+          "name": "Moderate or severe anaemia",
+          "tp": 14,
+          "fn": 0,
+          "fp": 1,
+          "tn": 35,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 14,
+            "n": 14,
+            "ci_low": 0.7846829880728186,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 0.9722222222222222,
+            "k": 35,
+            "n": 36,
+            "ci_low": 0.8582996626496918,
+            "ci_high": 0.9950797197044302
+          },
+          "ppv": {
+            "value": 0.9333333333333333,
+            "k": 14,
+            "n": 15,
+            "ci_low": 0.7018292244757601,
+            "ci_high": 0.9881334113938051
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 35,
+            "n": 35,
+            "ci_low": 0.9010957324106112,
+            "ci_high": 1.0
+          }
+        },
+        {
+          "name": "Severe anaemia",
+          "tp": 5,
+          "fn": 0,
+          "fp": 0,
+          "tn": 45,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 5,
+            "n": 5,
+            "ci_low": 0.5655085052479191,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 1.0,
+            "k": 45,
+            "n": 45,
+            "ci_low": 0.9213457380593594,
+            "ci_high": 1.0
+          },
+          "ppv": {
+            "value": 1.0,
+            "k": 5,
+            "n": 5,
+            "ci_low": 0.5655085052479191,
+            "ci_high": 1.0
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 45,
+            "n": 45,
+            "ci_low": 0.9213457380593594,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "selective": {
+        "coverage": {
+          "value": 0.9,
+          "k": 45,
+          "n": 50,
+          "ci_low": 0.7863950966521162,
+          "ci_high": 0.956524876008429
+        },
+        "accuracy_auto": {
+          "value": 0.9555555555555556,
+          "k": 43,
+          "n": 45,
+          "ci_low": 0.8517222081611939,
+          "ci_high": 0.9877261309595557
+        },
+        "errors_caught": {
+          "value": 0.3333333333333333,
+          "k": 1,
+          "n": 3,
+          "ci_low": 0.0614903152761605,
+          "ci_high": 0.7923450448735121
+        },
+        "false_alarms": {
+          "value": 0.0851063829787234,
+          "k": 4,
+          "n": 47,
+          "ci_low": 0.033593579469713086,
+          "ci_high": 0.19931805195022648
+        },
+        "reasons": {
+          "self-check failed": 5,
+          "no usable answer": 1
+        }
+      },
+      "consistency": {
+        "mean_agreement": 1.0,
+        "all_runs_identical": {
+          "value": 1.0,
+          "k": 50,
+          "n": 50,
+          "ci_low": 0.9286499658256813,
+          "ci_high": 1.0
+        }
+      },
+      "full": {
+        "value": 0.94,
+        "k": 47,
+        "n": 50,
+        "ci_low": 0.8378265662912299,
+        "ci_high": 0.9793854036353695
+      },
+      "no_answer": 1,
+      "steps": {
+        "patient": {
+          "accuracy": {
+            "value": 0.96,
+            "k": 240,
+            "n": 250,
+            "ci_low": 0.9279465354073034,
+            "ci_high": 0.978130325123043
+          },
+          "retried": 15,
+          "fixed_by_retry": 5
+        },
+        "haemoglobin": {
+          "accuracy": {
+            "value": 0.836,
+            "k": 209,
+            "n": 250,
+            "ci_low": 0.7850808922234535,
+            "ci_high": 0.8767491624247995
+          },
+          "retried": 18,
+          "fixed_by_retry": 3
+        }
+      }
+    },
+    "orchestrated_plain": {
+      "n": 50,
+      "fields": {
+        "group": {
+          "accuracy": {
+            "value": 0.94,
+            "k": 47,
+            "n": 50,
+            "ci_low": 0.8378265662912299,
+            "ci_high": 0.9793854036353695
+          },
+          "kappa": 0.9312557286892759,
+          "macro_f1": 0.9498132586367881,
+          "per_class": {
+            "child 6-23 months": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 24-59 months": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 5-11 years": {
+              "support": 4,
+              "predicted": 4,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "child 12-14 years": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "non-pregnant woman 15+ years": {
+              "support": 9,
+              "predicted": 12,
+              "precision": 0.75,
+              "recall": 1.0,
+              "specificity": 0.926829268292683,
+              "f1": 0.8571428571428571
+            },
+            "man 15+ years": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            },
+            "pregnant, first trimester": {
+              "support": 5,
+              "predicted": 3,
+              "precision": 1.0,
+              "recall": 0.6,
+              "specificity": 1.0,
+              "f1": 0.7499999999999999
+            },
+            "pregnant, second trimester": {
+              "support": 9,
+              "predicted": 8,
+              "precision": 1.0,
+              "recall": 0.8888888888888888,
+              "specificity": 1.0,
+              "f1": 0.9411764705882353
+            },
+            "pregnant, third trimester": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion": {
+            "child 6-23 months": {
+              "child 6-23 months": 4
+            },
+            "child 24-59 months": {
+              "child 24-59 months": 4
+            },
+            "child 5-11 years": {
+              "child 5-11 years": 4
+            },
+            "child 12-14 years": {
+              "child 12-14 years": 5
+            },
+            "non-pregnant woman 15+ years": {
+              "non-pregnant woman 15+ years": 9
+            },
+            "man 15+ years": {
+              "man 15+ years": 5
+            },
+            "pregnant, first trimester": {
+              "pregnant, first trimester": 3,
+              "non-pregnant woman 15+ years": 2
+            },
+            "pregnant, second trimester": {
+              "pregnant, second trimester": 8,
+              "non-pregnant woman 15+ years": 1
+            },
+            "pregnant, third trimester": {
+              "pregnant, third trimester": 5
+            }
+          }
+        },
+        "severity": {
+          "accuracy": {
+            "value": 0.96,
+            "k": 48,
+            "n": 50,
+            "ci_low": 0.8653966212204534,
+            "ci_high": 0.9889613473391734
+          },
+          "kappa": 0.9432463110102156,
+          "macro_f1": 0.9606674856674857,
+          "per_class": {
+            "no anaemia": {
+              "support": 17,
+              "predicted": 16,
+              "precision": 1.0,
+              "recall": 0.9411764705882353,
+              "specificity": 1.0,
+              "f1": 0.9696969696969697
+            },
+            "mild": {
+              "support": 19,
+              "predicted": 18,
+              "precision": 1.0,
+              "recall": 0.9473684210526315,
+              "specificity": 1.0,
+              "f1": 0.972972972972973
+            },
+            "moderate": {
+              "support": 9,
+              "predicted": 11,
+              "precision": 0.8181818181818182,
+              "recall": 1.0,
+              "specificity": 0.9512195121951219,
+              "f1": 0.9
+            },
+            "severe": {
+              "support": 5,
+              "predicted": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "specificity": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion": {
+            "no anaemia": {
+              "no anaemia": 16,
+              "moderate": 1
+            },
+            "mild": {
+              "mild": 18,
+              "moderate": 1
+            },
+            "moderate": {
+              "moderate": 9
+            },
+            "severe": {
+              "severe": 5
+            }
+          }
+        }
+      },
+      "binary": [
+        {
+          "name": "Anaemia (any severity)",
+          "tp": 33,
+          "fn": 0,
+          "fp": 1,
+          "tn": 16,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 33,
+            "n": 33,
+            "ci_low": 0.8957265699643882,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 0.9411764705882353,
+            "k": 16,
+            "n": 17,
+            "ci_low": 0.730174547964372,
+            "ci_high": 0.9895398693548358
+          },
+          "ppv": {
+            "value": 0.9705882352941176,
+            "k": 33,
+            "n": 34,
+            "ci_low": 0.8508409778365519,
+            "ci_high": 0.9947892280744034
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 16,
+            "n": 16,
+            "ci_low": 0.8063865817272802,
+            "ci_high": 1.0
+          }
+        },
+        {
+          "name": "Moderate or severe anaemia",
+          "tp": 14,
+          "fn": 0,
+          "fp": 2,
+          "tn": 34,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 14,
+            "n": 14,
+            "ci_low": 0.7846829880728186,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 0.9444444444444444,
+            "k": 34,
+            "n": 36,
+            "ci_low": 0.8185502589238878,
+            "ci_high": 0.9846303362329332
+          },
+          "ppv": {
+            "value": 0.875,
+            "k": 14,
+            "n": 16,
+            "ci_low": 0.6397666856325173,
+            "ci_high": 0.9650232506629428
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 34,
+            "n": 34,
+            "ci_low": 0.8984820937803899,
+            "ci_high": 1.0
+          }
+        },
+        {
+          "name": "Severe anaemia",
+          "tp": 5,
+          "fn": 0,
+          "fp": 0,
+          "tn": 45,
+          "sensitivity": {
+            "value": 1.0,
+            "k": 5,
+            "n": 5,
+            "ci_low": 0.5655085052479191,
+            "ci_high": 1.0
+          },
+          "specificity": {
+            "value": 1.0,
+            "k": 45,
+            "n": 45,
+            "ci_low": 0.9213457380593594,
+            "ci_high": 1.0
+          },
+          "ppv": {
+            "value": 1.0,
+            "k": 5,
+            "n": 5,
+            "ci_low": 0.5655085052479191,
+            "ci_high": 1.0
+          },
+          "npv": {
+            "value": 1.0,
+            "k": 45,
+            "n": 45,
+            "ci_low": 0.9213457380593594,
+            "ci_high": 1.0
+          }
+        }
+      ],
+      "selective": {
+        "coverage": {
+          "value": 1.0,
+          "k": 50,
+          "n": 50,
+          "ci_low": 0.9286499658256813,
+          "ci_high": 1.0
+        },
+        "accuracy_auto": {
+          "value": 0.94,
+          "k": 47,
+          "n": 50,
+          "ci_low": 0.8378265662912299,
+          "ci_high": 0.9793854036353695
+        },
+        "errors_caught": {
+          "value": 0.0,
+          "k": 0,
+          "n": 3,
+          "ci_low": 0.0,
+          "ci_high": 0.5615060804490177
+        },
+        "false_alarms": {
+          "value": 0.0,
+          "k": 0,
+          "n": 47,
+          "ci_low": 6.938893903907228e-18,
+          "ci_high": 0.0755601711983887
+        },
+        "reasons": {}
+      },
+      "consistency": {
+        "mean_agreement": 1.0,
+        "all_runs_identical": {
+          "value": 1.0,
+          "k": 50,
+          "n": 50,
+          "ci_low": 0.9286499658256813,
+          "ci_high": 1.0
+        }
+      },
+      "full": {
+        "value": 0.94,
+        "k": 47,
+        "n": 50,
+        "ci_low": 0.8378265662912299,
+        "ci_high": 0.9793854036353695
+      },
+      "no_answer": 0,
+      "steps": {
+        "patient": {
+          "accuracy": {
+            "value": 0.94,
+            "k": 235,
+            "n": 250,
+            "ci_low": 0.9033762972146848,
+            "ci_high": 0.9633059172056464
+          },
+          "retried": 0,
+          "fixed_by_retry": 0
+        },
+        "haemoglobin": {
+          "accuracy": {
+            "value": 0.804,
+            "k": 201,
+            "n": 250,
+            "ci_low": 0.7503481276833216,
+            "ci_high": 0.8484504931889075
+          },
+          "retried": 0,
+          "fixed_by_retry": 0
+        }
+      }
+    }
+  }
+}
