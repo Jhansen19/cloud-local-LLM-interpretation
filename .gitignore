@@ -13,3 +13,6 @@ results/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Personal Claude Code settings
+.claude/settings.local.json

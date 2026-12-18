@@ -1,0 +1,60 @@
+[1/50] case500  done 20/1000  ~120 min left
+[2/50] case501  done 40/1000  ~114 min left
+[3/50] case502  done 60/1000  ~111 min left
+[4/50] case503  done 80/1000  ~111 min left
+[5/50] case504  done 100/1000  ~111 min left
+[6/50] case505  done 120/1000  ~109 min left
+[7/50] case506  done 140/1000  ~107 min left
+[8/50] case507  done 160/1000  ~107 min left
+[9/50] case508  done 180/1000  ~104 min left
+[10/50] case509  done 200/1000  ~101 min left
+[11/50] case510  done 220/1000  ~102 min left
+[12/50] case511  done 240/1000  ~98 min left
+[13/50] case512  done 260/1000  ~98 min left
+[14/50] case513  done 280/1000  ~95 min left
+[15/50] case514  done 300/1000  ~92 min left
+[16/50] case515  done 320/1000  ~88 min left
+[17/50] case516  done 340/1000  ~87 min left
+[18/50] case517  done 360/1000  ~83 min left
+[19/50] case518  done 380/1000  ~81 min left
+[20/50] case519  done 400/1000  ~79 min left
+[21/50] case520  done 420/1000  ~77 min left
+[22/50] case521  done 440/1000  ~76 min left
+[23/50] case522  done 460/1000  ~73 min left
+[24/50] case523  done 480/1000  ~70 min left
+[25/50] case524  done 500/1000  ~68 min left
+[26/50] case525  done 520/1000  ~65 min left
+[27/50] case526  done 540/1000  ~63 min left
+[28/50] case527  done 560/1000  ~61 min left
+[29/50] case528  done 580/1000  ~58 min left
+[30/50] case529  done 600/1000  ~55 min left
+[31/50] case530  done 620/1000  ~52 min left
+[32/50] case531  done 640/1000  ~49 min left
+[33/50] case532  done 660/1000  ~46 min left
+[34/50] case533  done 680/1000  ~44 min left
+[35/50] case534  done 700/1000  ~41 min left
+[36/50] case535  done 720/1000  ~38 min left
+[37/50] case536  done 740/1000  ~35 min left
+[38/50] case537  done 760/1000  ~32 min left
+[39/50] case538  done 780/1000  ~30 min left
+[40/50] case539  done 800/1000  ~27 min left
+[41/50] case540  done 820/1000  ~24 min left
+[42/50] case541  done 840/1000  ~22 min left
+[43/50] case542  done 860/1000  ~19 min left
+[44/50] case543  done 880/1000  ~16 min left
+[45/50] case544  done 900/1000  ~14 min left
+[46/50] case545  done 920/1000  ~11 min left
+[47/50] case546  done 940/1000  ~8 min left
+[48/50] case547  done 960/1000  ~5 min left
+[49/50] case548  done 980/1000  ~3 min left
+[50/50] case549  done 1000/1000  ~0 min left
+
+KDIGO kidney staging: majority of 5 runs, 50 cases
+arm                    full       95% CI   auto  acc auto   caught  no ans
+local_only               6%       2%-16%    58%        7%    20/47       0
+local_guideline         14%       7%-26%    60%       17%    18/43       0
+orchestrated            96%      87%-99%    82%      100%      2/2       1
+orchestrated_plain      90%      79%-96%    90%      100%      5/5       4
+
+Results page:   C:\Users\jnthn\Documents\claude-projects\scifbar\cloud-local-LLM-interpretation\results\kdigo_medgemma_4b_test_steps_v0\results.html
+Failure report: C:\Users\jnthn\Documents\claude-projects\scifbar\cloud-local-LLM-interpretation\results\kdigo_medgemma_4b_test_steps_v0\failure_report.html

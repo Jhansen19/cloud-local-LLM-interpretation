@@ -1,0 +1,354 @@
+{
+  "task": "anaemia",
+  "arm": "orchestrated",
+  "before": "results\\anaemia_medgemma_4b_test_anaemia_steps_v0",
+  "after": "results\\anaemia_medgemma_4b_test_anaemia_steps_fb20261217-2110",
+  "round": "results\\feedback_rounds\\anaemia_20261217-2110",
+  "rows": [
+    {
+      "metric": "All answers right (full)",
+      "before": {
+        "value": 0.94,
+        "k": 47,
+        "n": 50,
+        "ci_low": 0.8378265662912299,
+        "ci_high": 0.9793854036353695
+      },
+      "after": {
+        "value": 0.92,
+        "k": 46,
+        "n": 50,
+        "ci_low": 0.8116149745493629,
+        "ci_high": 0.9684509967442093
+      }
+    },
+    {
+      "metric": "WHO population group",
+      "before": {
+        "value": 0.94,
+        "k": 47,
+        "n": 50,
+        "ci_low": 0.8378265662912299,
+        "ci_high": 0.9793854036353695
+      },
+      "after": {
+        "value": 0.92,
+        "k": 46,
+        "n": 50,
+        "ci_low": 0.8116149745493629,
+        "ci_high": 0.9684509967442093
+      }
+    },
+    {
+      "metric": "Anaemia severity",
+      "before": {
+        "value": 0.96,
+        "k": 48,
+        "n": 50,
+        "ci_low": 0.8653966212204534,
+        "ci_high": 0.9889613473391734
+      },
+      "after": {
+        "value": 0.94,
+        "k": 47,
+        "n": 50,
+        "ci_low": 0.8378265662912299,
+        "ci_high": 0.9793854036353695
+      }
+    },
+    {
+      "metric": "Answered without a human (coverage)",
+      "before": {
+        "value": 0.9,
+        "k": 45,
+        "n": 50,
+        "ci_low": 0.7863950966521162,
+        "ci_high": 0.956524876008429
+      },
+      "after": {
+        "value": 0.88,
+        "k": 44,
+        "n": 50,
+        "ci_low": 0.7619492111337642,
+        "ci_high": 0.9438247628937535
+      }
+    },
+    {
+      "metric": "Right among those answered",
+      "before": {
+        "value": 0.9555555555555556,
+        "k": 43,
+        "n": 45,
+        "ci_low": 0.8517222081611939,
+        "ci_high": 0.9877261309595557
+      },
+      "after": {
+        "value": 0.9318181818181818,
+        "k": 41,
+        "n": 44,
+        "ci_low": 0.8177467866338279,
+        "ci_high": 0.9765410298271597
+      }
+    },
+    {
+      "metric": "Errors caught by the flag",
+      "before": {
+        "value": 0.3333333333333333,
+        "k": 1,
+        "n": 3,
+        "ci_low": 0.0614903152761605,
+        "ci_high": 0.7923450448735121
+      },
+      "after": {
+        "value": 0.25,
+        "k": 1,
+        "n": 4,
+        "ci_low": 0.045586062644636216,
+        "ci_high": 0.6993639475573634
+      }
+    },
+    {
+      "metric": "Right answers flagged anyway (false alarms)",
+      "before": {
+        "value": 0.0851063829787234,
+        "k": 4,
+        "n": 47,
+        "ci_low": 0.033593579469713086,
+        "ci_high": 0.19931805195022648
+      },
+      "after": {
+        "value": 0.10869565217391304,
+        "k": 5,
+        "n": 46,
+        "ci_low": 0.04733076082742689,
+        "ci_high": 0.23038103012631456
+      }
+    },
+    {
+      "metric": "No usable answer (cases)",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "metric": "Mean agreement between runs",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "metric": "All runs identical",
+      "before": {
+        "value": 1.0,
+        "k": 50,
+        "n": 50,
+        "ci_low": 0.9286499658256813,
+        "ci_high": 1.0
+      },
+      "after": {
+        "value": 1.0,
+        "k": 50,
+        "n": 50,
+        "ci_low": 0.9286499658256813,
+        "ci_high": 1.0
+      }
+    },
+    {
+      "metric": "Reading step 'patient' right",
+      "before": {
+        "value": 0.96,
+        "k": 240,
+        "n": 250,
+        "ci_low": 0.9279465354073034,
+        "ci_high": 0.978130325123043
+      },
+      "after": {
+        "value": 0.94,
+        "k": 235,
+        "n": 250,
+        "ci_low": 0.9033762972146848,
+        "ci_high": 0.9633059172056464
+      }
+    },
+    {
+      "metric": "step 'patient' needed a retry (runs)",
+      "before": 15,
+      "after": 7
+    },
+    {
+      "metric": "Reading step 'haemoglobin' right",
+      "before": {
+        "value": 0.836,
+        "k": 209,
+        "n": 250,
+        "ci_low": 0.7850808922234535,
+        "ci_high": 0.8767491624247995
+      },
+      "after": {
+        "value": 0.832,
+        "k": 208,
+        "n": 250,
+        "ci_low": 0.7807090132068878,
+        "ci_high": 0.8732421122193622
+      }
+    },
+    {
+      "metric": "step 'haemoglobin' needed a retry (runs)",
+      "before": 18,
+      "after": 18
+    },
+    {
+      "metric": "Anaemia (any severity): sensitivity",
+      "before": {
+        "value": 1.0,
+        "k": 33,
+        "n": 33,
+        "ci_low": 0.8957265699643882,
+        "ci_high": 1.0
+      },
+      "after": {
+        "value": 1.0,
+        "k": 33,
+        "n": 33,
+        "ci_low": 0.8957265699643882,
+        "ci_high": 1.0
+      }
+    },
+    {
+      "metric": "Anaemia (any severity): specificity",
+      "before": {
+        "value": 0.9411764705882353,
+        "k": 16,
+        "n": 17,
+        "ci_low": 0.730174547964372,
+        "ci_high": 0.9895398693548358
+      },
+      "after": {
+        "value": 0.9411764705882353,
+        "k": 16,
+        "n": 17,
+        "ci_low": 0.730174547964372,
+        "ci_high": 0.9895398693548358
+      }
+    },
+    {
+      "metric": "Moderate or severe anaemia: sensitivity",
+      "before": {
+        "value": 1.0,
+        "k": 14,
+        "n": 14,
+        "ci_low": 0.7846829880728186,
+        "ci_high": 1.0
+      },
+      "after": {
+        "value": 1.0,
+        "k": 14,
+        "n": 14,
+        "ci_low": 0.7846829880728186,
+        "ci_high": 1.0
+      }
+    },
+    {
+      "metric": "Moderate or severe anaemia: specificity",
+      "before": {
+        "value": 0.9722222222222222,
+        "k": 35,
+        "n": 36,
+        "ci_low": 0.8582996626496918,
+        "ci_high": 0.9950797197044302
+      },
+      "after": {
+        "value": 0.9444444444444444,
+        "k": 34,
+        "n": 36,
+        "ci_low": 0.8185502589238878,
+        "ci_high": 0.9846303362329332
+      }
+    },
+    {
+      "metric": "Severe anaemia: sensitivity",
+      "before": {
+        "value": 1.0,
+        "k": 5,
+        "n": 5,
+        "ci_low": 0.5655085052479191,
+        "ci_high": 1.0
+      },
+      "after": {
+        "value": 1.0,
+        "k": 5,
+        "n": 5,
+        "ci_low": 0.5655085052479191,
+        "ci_high": 1.0
+      }
+    },
+    {
+      "metric": "Severe anaemia: specificity",
+      "before": {
+        "value": 1.0,
+        "k": 45,
+        "n": 45,
+        "ci_low": 0.9213457380593594,
+        "ci_high": 1.0
+      },
+      "after": {
+        "value": 1.0,
+        "k": 45,
+        "n": 45,
+        "ci_low": 0.9213457380593594,
+        "ci_high": 1.0
+      }
+    }
+  ],
+  "per_report": {
+    "fixed": [],
+    "broken": [
+      "anaemia530"
+    ],
+    "both_right": 46,
+    "both_wrong": 3,
+    "p_value": 1.0,
+    "newly_flagged": 1,
+    "no_longer_flagged": 0
+  },
+  "self_checks": [
+    {
+      "step": "haemoglobin",
+      "issue": "evidence_not_in_report",
+      "first_before": 7,
+      "first_after": 9,
+      "final_before": 5,
+      "final_after": 5
+    },
+    {
+      "step": "haemoglobin",
+      "issue": "number_not_in_evidence",
+      "first_before": 5,
+      "first_after": 6,
+      "final_before": 5,
+      "final_after": 5
+    },
+    {
+      "step": "haemoglobin",
+      "issue": "unparsed_json",
+      "first_before": 6,
+      "first_after": 3,
+      "final_before": 5,
+      "final_after": 5
+    },
+    {
+      "step": "patient",
+      "issue": "evidence_not_in_report",
+      "first_before": 5,
+      "first_after": 1,
+      "final_before": 0,
+      "final_after": 1
+    },
+    {
+      "step": "patient",
+      "issue": "number_not_in_evidence",
+      "first_before": 10,
+      "first_after": 7,
+      "final_before": 10,
+      "final_after": 3
+    }
+  ]
+}

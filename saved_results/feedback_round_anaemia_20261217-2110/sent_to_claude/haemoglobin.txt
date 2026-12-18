@@ -1,0 +1,199 @@
+You wrote instructions for one reading step of a guideline pipeline. The local model has now run them
+on PRIVATE reports that you cannot see. All you get is a privacy-safe summary: counts of self-check failures,
+broken down by report-format features that were computed on the private machine. There is no answer key for
+these reports, so the counts show where the model is unsure or makes up evidence, not every mistake.
+
+Step: haemoglobin
+Purpose: List every haemoglobin result with sample date (YYYY-MM-DD), value and unit (g/L, g/dL or mmol/L). Excludes MCHC, MCH, HbA1c and haematocrit.
+JSON schema (enforced): {"type": "object", "properties": {"results": {"type": "array", "items": {"type": "object", "properties": {"date": {"type": "string"}, "value": {"type": "number"}, "unit": {"type": "string", "enum": ["g/L", "g/dL", "mmol/L"]}, "evidence": {"type": "string", "maxLength": 300}}, "required": ["date", "value", "unit", "evidence"]}}}, "required": ["results"]}
+
+<current_instructions>
+Find every HAEMOGLOBIN result in the report below and list each one.
+
+Haemoglobin may be written as Haemoglobin, Hemoglobin, Hb or Haemoglobin (Hb).
+
+For each result return:
+- date: the date of that sample as YYYY-MM-DD. Dates like 04.03.2026 are day.month.year, so they become 2026-03-04. "4 Mar 2026" becomes 2026-03-04. Use the sample date, not the date the report was printed.
+- value: the number exactly as written (for example 117, 11.7 or 7.3).
+- unit: "g/L", "g/dL" or "mmol/L", exactly as written next to the value.
+
+Do NOT include:
+- MCHC or MCH (they contain the word haemoglobin in their full name but are different tests; MCHC is often around 300-360 g/L),
+- HbA1c (a diabetes test),
+- haematocrit, ferritin, or any other test.
+
+List every haemoglobin result, including older ones.
+Return only the JSON.
+</current_instructions>
+
+What the issue codes mean:
+{
+  "unparsed_json": "the answer was not valid JSON",
+  "number_not_in_evidence": "a returned number does not appear in its own evidence",
+  "evidence_not_in_report": "the evidence text is not in the report (made-up quote)"
+}
+
+Self-check summary for this step (counts only):
+{
+  "runs": 250,
+  "retried": 18,
+  "issues_first_try": {
+    "unparsed_json": 6,
+    "number_not_in_evidence": 5,
+    "evidence_not_in_report": 7
+  },
+  "issues_after_retries": {
+    "number_not_in_evidence": 5,
+    "evidence_not_in_report": 5,
+    "unparsed_json": 5
+  },
+  "by_feature": [
+    {
+      "feature": "age in months",
+      "value": "no",
+      "issue": "evidence_not_in_report",
+      "count": 7,
+      "of_runs": 210
+    },
+    {
+      "feature": "age in months",
+      "value": "no",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 210
+    },
+    {
+      "feature": "age in months",
+      "value": "no",
+      "issue": "unparsed_json",
+      "count": 6,
+      "of_runs": 210
+    },
+    {
+      "feature": "date style",
+      "value": "ISO",
+      "issue": "unparsed_json",
+      "count": 3,
+      "of_runs": 45
+    },
+    {
+      "feature": "date style",
+      "value": "day.month.year",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 120
+    },
+    {
+      "feature": "date style",
+      "value": "written month",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 85
+    },
+    {
+      "feature": "date style",
+      "value": "written month",
+      "issue": "unparsed_json",
+      "count": 3,
+      "of_runs": 85
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "g/L",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 130
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "g/dL",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 75
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "g/dL",
+      "issue": "unparsed_json",
+      "count": 3,
+      "of_runs": 75
+    },
+    {
+      "feature": "haemoglobin unit",
+      "value": "mmol/L",
+      "issue": "unparsed_json",
+      "count": 3,
+      "of_runs": 45
+    },
+    {
+      "feature": "layout",
+      "value": "prose",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 155
+    },
+    {
+      "feature": "layout",
+      "value": "table or list",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 95
+    },
+    {
+      "feature": "layout",
+      "value": "table or list",
+      "issue": "unparsed_json",
+      "count": 6,
+      "of_runs": 95
+    },
+    {
+      "feature": "older results listed",
+      "value": "no",
+      "issue": "evidence_not_in_report",
+      "count": 7,
+      "of_runs": 110
+    },
+    {
+      "feature": "older results listed",
+      "value": "no",
+      "issue": "unparsed_json",
+      "count": 6,
+      "of_runs": 110
+    },
+    {
+      "feature": "older results listed",
+      "value": "yes",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 140
+    },
+    {
+      "feature": "pregnancy mentioned",
+      "value": "no",
+      "issue": "evidence_not_in_report",
+      "count": 5,
+      "of_runs": 155
+    },
+    {
+      "feature": "pregnancy mentioned",
+      "value": "yes",
+      "issue": "number_not_in_evidence",
+      "count": 5,
+      "of_runs": 95
+    },
+    {
+      "feature": "pregnancy mentioned",
+      "value": "yes",
+      "issue": "unparsed_json",
+      "count": 6,
+      "of_runs": 95
+    }
+  ]
+}
+
+Runs disagreeing per answer field, over all steps: {}
+
+Work out which kinds of report the instructions handle badly (look for a feature value with a much higher
+failure share than overall), and revise the instructions to handle them explicitly. Do not remove rules that
+work. Say briefly what you changed and why, then give the full revised instructions inside
+<instructions></instructions>.

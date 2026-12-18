@@ -1,0 +1,406 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>WHO anaemia classification – results</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1200px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.4}
+table{border-collapse:collapse;margin:.5rem 0 1.5rem} td,th{border:1px solid #ddd;padding:.35rem .6rem;text-align:left;vertical-align:top}
+.small{font-size:.8rem} .sub{background:#f4f6f9} .ci{color:#666;font-size:.8rem} .flag{color:#a35200;font-size:.8rem}
+.bar{background:#eee;width:120px;height:10px;display:inline-block;margin-right:.5rem} .bar span{display:block;height:10px;background:#3b6fb6}
+.ok{background:#e8f5e9} .bad{background:#fdecea} .diag{background:#e3edf9;font-weight:bold}
+.cm{display:inline-block;margin-right:1rem;vertical-align:top} .cm table{font-size:.75rem} pre{white-space:pre-wrap;font-size:.8rem}
+.note{color:#555}
+</style></head><body>
+<h1>Cloud-guided local model: WHO anaemia classification</h1>
+<p>Local model <b>medgemma:4b</b>, 50 made-up test reports,
+majority vote of 5 runs, step prompts <code>anaemia_steps_v0.json</code>.
+The reports never left this computer; the cloud model only saw the guideline and separate practice cases.
+<a href="failure_report.html">Where the local model fails →</a></p>
+<p class=note>Percentages with a 95% confidence interval (Wilson) and the count. A missing answer counts as wrong.</p>
+<h2>Accuracy and agreement</h2><table><tr><th></th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps + safety checks</th><th>Local model + cloud-written steps (no checks)</th></tr><tr><th>Full answer (WHO population group + Anaemia severity)</th><td><div class="bar"><span style="width:26%"></span></div><b>26%</b> <span class=ci>(16%–40%; 13/50)</span></td><td><div class="bar"><span style="width:26%"></span></div><b>26%</b> <span class=ci>(16%–40%; 13/50)</span></td><td><div class="bar"><span style="width:94%"></span></div><b>94%</b> <span class=ci>(84%–98%; 47/50)</span></td><td><div class="bar"><span style="width:94%"></span></div><b>94%</b> <span class=ci>(84%–98%; 47/50)</span></td></tr><tr><th>WHO population group</th><td><div class="bar"><span style="width:54%"></span></div><b>54%</b> <span class=ci>(40%–67%; 27/50)</span></td><td><div class="bar"><span style="width:70%"></span></div><b>70%</b> <span class=ci>(56%–81%; 35/50)</span></td><td><div class="bar"><span style="width:94%"></span></div><b>94%</b> <span class=ci>(84%–98%; 47/50)</span></td><td><div class="bar"><span style="width:94%"></span></div><b>94%</b> <span class=ci>(84%–98%; 47/50)</span></td></tr><tr><th>Anaemia severity</th><td><div class="bar"><span style="width:44%"></span></div><b>44%</b> <span class=ci>(31%–58%; 22/50)</span></td><td><div class="bar"><span style="width:42%"></span></div><b>42%</b> <span class=ci>(29%–56%; 21/50)</span></td><td><div class="bar"><span style="width:96%"></span></div><b>96%</b> <span class=ci>(87%–99%; 48/50)</span></td><td><div class="bar"><span style="width:96%"></span></div><b>96%</b> <span class=ci>(87%–99%; 48/50)</span></td></tr><tr><th>Cohen's kappa, WHO population group</th><td>0.47</td><td>0.65</td><td>0.93</td><td>0.93</td></tr><tr><th>Cohen's kappa, Anaemia severity</th><td>0.23</td><td>0.18</td><td>0.94</td><td>0.94</td></tr><tr><th>Macro F1, WHO population group</th><td>0.53</td><td>0.63</td><td>0.96</td><td>0.95</td></tr><tr><th>Macro F1, Anaemia severity</th><td>0.42</td><td>0.37</td><td>0.97</td><td>0.96</td></tr><tr><th>No usable answer (cases)</th><td>0</td><td>0</td><td>1</td><td>0</td></tr></table>
+<h2>Safety: the needs-a-human flag</h2>
+<p class=note>A case goes to a human when the 5 runs disagree (fewer than 80% give the same
+answer), when there is no usable answer, or when a self-check still fails after retries. None of this uses the answer key.</p>
+<table><tr><th></th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps + safety checks</th><th>Local model + cloud-written steps (no checks)</th></tr><tr><th>Answered without a human (coverage)</th><td><b>66%</b> <span class=ci>(52%–78%; 33/50)</span></td><td><b>62%</b> <span class=ci>(48%–74%; 31/50)</span></td><td><b>90%</b> <span class=ci>(79%–96%; 45/50)</span></td><td><b>100%</b> <span class=ci>(93%–100%; 50/50)</span></td></tr><tr><th>Right, among those answered without a human</th><td><b>27%</b> <span class=ci>(15%–44%; 9/33)</span></td><td><b>32%</b> <span class=ci>(19%–50%; 10/31)</span></td><td><b>96%</b> <span class=ci>(85%–99%; 43/45)</span></td><td><b>94%</b> <span class=ci>(84%–98%; 47/50)</span></td></tr><tr><th>Wrong answers caught by the flag</th><td><b>35%</b> <span class=ci>(22%–51%; 13/37)</span></td><td><b>43%</b> <span class=ci>(29%–59%; 16/37)</span></td><td><b>33%</b> <span class=ci>(6%–79%; 1/3)</span></td><td><b>0%</b> <span class=ci>(0%–56%; 0/3)</span></td></tr><tr><th>Right answers flagged anyway (false alarms)</th><td><b>31%</b> <span class=ci>(13%–58%; 4/13)</span></td><td><b>23%</b> <span class=ci>(8%–50%; 3/13)</span></td><td><b>9%</b> <span class=ci>(3%–20%; 4/47)</span></td><td><b>0%</b> <span class=ci>(0%–8%; 0/47)</span></td></tr><tr><th>All runs gave the same answer</th><td><b>46%</b> <span class=ci>(33%–60%; 23/50)</span></td><td><b>38%</b> <span class=ci>(26%–52%; 19/50)</span></td><td><b>100%</b> <span class=ci>(93%–100%; 50/50)</span></td><td><b>100%</b> <span class=ci>(93%–100%; 50/50)</span></td></tr><tr><th>Why flagged</th><td>runs disagree: 17</td><td>runs disagree: 19</td><td>self-check failed: 5<br>no usable answer: 1</td><td>–</td></tr></table>
+<h2>Clinical yes/no questions</h2><table><tr><th></th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps + safety checks</th><th>Local model + cloud-written steps (no checks)</th></tr><tr><th colspan=5 class=sub>Anaemia (any severity)</th></tr><tr><th>Sensitivity (recall)</th><td><b>82%</b> <span class=ci>(66%–91%; 27/33)</span></td><td><b>82%</b> <span class=ci>(66%–91%; 27/33)</span></td><td><b>100%</b> <span class=ci>(90%–100%; 33/33)</span></td><td><b>100%</b> <span class=ci>(90%–100%; 33/33)</span></td></tr><tr><th>Specificity</th><td><b>53%</b> <span class=ci>(31%–74%; 9/17)</span></td><td><b>41%</b> <span class=ci>(22%–64%; 7/17)</span></td><td><b>94%</b> <span class=ci>(73%–99%; 16/17)</span></td><td><b>94%</b> <span class=ci>(73%–99%; 16/17)</span></td></tr><tr><th>Precision (PPV)</th><td><b>77%</b> <span class=ci>(61%–88%; 27/35)</span></td><td><b>73%</b> <span class=ci>(57%–85%; 27/37)</span></td><td><b>97%</b> <span class=ci>(85%–99%; 33/34)</span></td><td><b>97%</b> <span class=ci>(85%–99%; 33/34)</span></td></tr><tr><th>Negative predictive value</th><td><b>60%</b> <span class=ci>(36%–80%; 9/15)</span></td><td><b>54%</b> <span class=ci>(29%–77%; 7/13)</span></td><td><b>100%</b> <span class=ci>(81%–100%; 16/16)</span></td><td><b>100%</b> <span class=ci>(81%–100%; 16/16)</span></td></tr><tr><th colspan=5 class=sub>Moderate or severe anaemia</th></tr><tr><th>Sensitivity (recall)</th><td><b>64%</b> <span class=ci>(39%–84%; 9/14)</span></td><td><b>50%</b> <span class=ci>(27%–73%; 7/14)</span></td><td><b>100%</b> <span class=ci>(78%–100%; 14/14)</span></td><td><b>100%</b> <span class=ci>(78%–100%; 14/14)</span></td></tr><tr><th>Specificity</th><td><b>67%</b> <span class=ci>(50%–80%; 24/36)</span></td><td><b>78%</b> <span class=ci>(62%–88%; 28/36)</span></td><td><b>97%</b> <span class=ci>(86%–100%; 35/36)</span></td><td><b>94%</b> <span class=ci>(82%–98%; 34/36)</span></td></tr><tr><th>Precision (PPV)</th><td><b>43%</b> <span class=ci>(24%–63%; 9/21)</span></td><td><b>47%</b> <span class=ci>(25%–70%; 7/15)</span></td><td><b>93%</b> <span class=ci>(70%–99%; 14/15)</span></td><td><b>88%</b> <span class=ci>(64%–97%; 14/16)</span></td></tr><tr><th>Negative predictive value</th><td><b>83%</b> <span class=ci>(65%–92%; 24/29)</span></td><td><b>80%</b> <span class=ci>(64%–90%; 28/35)</span></td><td><b>100%</b> <span class=ci>(90%–100%; 35/35)</span></td><td><b>100%</b> <span class=ci>(90%–100%; 34/34)</span></td></tr><tr><th colspan=5 class=sub>Severe anaemia</th></tr><tr><th>Sensitivity (recall)</th><td><b>40%</b> <span class=ci>(12%–77%; 2/5)</span></td><td><b>60%</b> <span class=ci>(23%–88%; 3/5)</span></td><td><b>100%</b> <span class=ci>(57%–100%; 5/5)</span></td><td><b>100%</b> <span class=ci>(57%–100%; 5/5)</span></td></tr><tr><th>Specificity</th><td><b>84%</b> <span class=ci>(71%–92%; 38/45)</span></td><td><b>80%</b> <span class=ci>(66%–89%; 36/45)</span></td><td><b>100%</b> <span class=ci>(92%–100%; 45/45)</span></td><td><b>100%</b> <span class=ci>(92%–100%; 45/45)</span></td></tr><tr><th>Precision (PPV)</th><td><b>22%</b> <span class=ci>(6%–55%; 2/9)</span></td><td><b>25%</b> <span class=ci>(9%–53%; 3/12)</span></td><td><b>100%</b> <span class=ci>(57%–100%; 5/5)</span></td><td><b>100%</b> <span class=ci>(57%–100%; 5/5)</span></td></tr><tr><th>Negative predictive value</th><td><b>93%</b> <span class=ci>(81%–97%; 38/41)</span></td><td><b>95%</b> <span class=ci>(83%–99%; 36/38)</span></td><td><b>100%</b> <span class=ci>(92%–100%; 45/45)</span></td><td><b>100%</b> <span class=ci>(92%–100%; 45/45)</span></td></tr></table>
+<h2>Reading steps (cloud-guided versions)</h2><table><tr><th>Step</th><th>Local model + cloud-written steps + safety checks</th><th>Local model + cloud-written steps (no checks)</th></tr><tr><th>patient</th><td><b>96%</b> <span class=ci>(93%–98%; 240/250)</span><br><span class=ci>asked again 15×, 5 passed the checks after</span></td><td><b>94%</b> <span class=ci>(90%–96%; 235/250)</span></td></tr><tr><th>haemoglobin</th><td><b>84%</b> <span class=ci>(79%–88%; 209/250)</span><br><span class=ci>asked again 18×, 3 passed the checks after</span></td><td><b>80%</b> <span class=ci>(75%–85%; 201/250)</span></td></tr></table>
+<details><summary><b>Precision, recall and F1 per class</b></summary><h4>WHO population group</h4><table class=small><tr><th>Class</th><th colspan=4>Local model alone</th><th colspan=4>Local model + full guideline</th><th colspan=4>Local model + cloud-written steps + safety checks</th><th colspan=4>Local model + cloud-written steps (no checks)</th></tr><tr><th></th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th></tr><tr><th>child 6-23 months</th><td>4</td><td>100%</td><td>25%</td><td>40%</td><td>4</td><td>100%</td><td>25%</td><td>40%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th>child 24-59 months</th><td>4</td><td>60%</td><td>75%</td><td>67%</td><td>4</td><td>57%</td><td>100%</td><td>73%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th>child 5-11 years</th><td>4</td><td>67%</td><td>100%</td><td>80%</td><td>4</td><td>75%</td><td>75%</td><td>75%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td><td>4</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th>child 12-14 years</th><td>5</td><td>100%</td><td>100%</td><td>100%</td><td>5</td><td>100%</td><td>60%</td><td>75%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th>non-pregnant woman 15+ years</th><td>9</td><td>44%</td><td>89%</td><td>59%</td><td>9</td><td>67%</td><td>89%</td><td>76%</td><td>9</td><td>82%</td><td>100%</td><td>90%</td><td>9</td><td>75%</td><td>100%</td><td>86%</td></tr><tr><th>man 15+ years</th><td>5</td><td>100%</td><td>60%</td><td>75%</td><td>5</td><td>100%</td><td>60%</td><td>75%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><th>pregnant, first trimester</th><td>5</td><td>18%</td><td>40%</td><td>25%</td><td>5</td><td>–</td><td>0%</td><td>0%</td><td>5</td><td>100%</td><td>80%</td><td>89%</td><td>5</td><td>100%</td><td>60%</td><td>75%</td></tr><tr><th>pregnant, second trimester</th><td>9</td><td>–</td><td>0%</td><td>0%</td><td>9</td><td>60%</td><td>100%</td><td>75%</td><td>9</td><td>100%</td><td>89%</td><td>94%</td><td>9</td><td>100%</td><td>89%</td><td>94%</td></tr><tr><th>pregnant, third trimester</th><td>5</td><td>100%</td><td>20%</td><td>33%</td><td>5</td><td>80%</td><td>80%</td><td>80%</td><td>5</td><td>100%</td><td>80%</td><td>89%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td></tr></table><h4>Anaemia severity</h4><table class=small><tr><th>Class</th><th colspan=4>Local model alone</th><th colspan=4>Local model + full guideline</th><th colspan=4>Local model + cloud-written steps + safety checks</th><th colspan=4>Local model + cloud-written steps (no checks)</th></tr><tr><th></th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th></tr><tr><th>no anaemia</th><td>17</td><td>60%</td><td>53%</td><td>56%</td><td>17</td><td>54%</td><td>41%</td><td>47%</td><td>17</td><td>100%</td><td>88%</td><td>94%</td><td>17</td><td>100%</td><td>94%</td><td>97%</td></tr><tr><th>mild</th><td>19</td><td>43%</td><td>32%</td><td>36%</td><td>19</td><td>45%</td><td>53%</td><td>49%</td><td>19</td><td>100%</td><td>100%</td><td>100%</td><td>19</td><td>100%</td><td>95%</td><td>97%</td></tr><tr><th>moderate</th><td>9</td><td>42%</td><td>56%</td><td>48%</td><td>9</td><td>33%</td><td>11%</td><td>17%</td><td>9</td><td>90%</td><td>100%</td><td>95%</td><td>9</td><td>82%</td><td>100%</td><td>90%</td></tr><tr><th>severe</th><td>5</td><td>22%</td><td>40%</td><td>29%</td><td>5</td><td>25%</td><td>60%</td><td>35%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td><td>5</td><td>100%</td><td>100%</td><td>100%</td></tr></table></details>
+<details><summary><b>Confusion tables</b></summary><div class="cm"><h4>Local model alone – WHO population group</h4><table><tr><th>truth \ answer</th><th>child 6-23 months</th><th>child 24-59 months</th><th>child 5-11 years</th><th>child 12-14 years</th><th>non-pregnant woman 15+ years</th><th>man 15+ years</th><th>pregnant, first trimester</th><th>pregnant, second trimester</th><th>pregnant, third trimester</th><th>none</th></tr><tr><th>child 6-23 months</th><td class="diag">1</td><td class="">2</td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 24-59 months</th><td class=""></td><td class="diag">3</td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 5-11 years</th><td class=""></td><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 12-14 years</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>non-pregnant woman 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">8</td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>man 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">2</td><td class="diag">3</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, first trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">3</td><td class=""></td><td class="diag">2</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, second trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">3</td><td class=""></td><td class="">6</td><td class="diag"></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, third trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">2</td><td class=""></td><td class="">2</td><td class=""></td><td class="diag">1</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + full guideline – WHO population group</h4><table><tr><th>truth \ answer</th><th>child 6-23 months</th><th>child 24-59 months</th><th>child 5-11 years</th><th>child 12-14 years</th><th>non-pregnant woman 15+ years</th><th>man 15+ years</th><th>pregnant, first trimester</th><th>pregnant, second trimester</th><th>pregnant, third trimester</th><th>none</th></tr><tr><th>child 6-23 months</th><td class="diag">1</td><td class="">3</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 24-59 months</th><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 5-11 years</th><td class=""></td><td class=""></td><td class="diag">3</td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 12-14 years</th><td class=""></td><td class=""></td><td class="">1</td><td class="diag">3</td><td class="">1</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>non-pregnant woman 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">8</td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class=""></td></tr><tr><th>man 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">2</td><td class="diag">3</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, first trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag"></td><td class="">5</td><td class=""></td><td class=""></td></tr><tr><th>pregnant, second trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td></tr><tr><th>pregnant, third trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class="diag">4</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps + safety checks – WHO population group</h4><table><tr><th>truth \ answer</th><th>child 6-23 months</th><th>child 24-59 months</th><th>child 5-11 years</th><th>child 12-14 years</th><th>non-pregnant woman 15+ years</th><th>man 15+ years</th><th>pregnant, first trimester</th><th>pregnant, second trimester</th><th>pregnant, third trimester</th><th>none</th></tr><tr><th>child 6-23 months</th><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 24-59 months</th><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 5-11 years</th><td class=""></td><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 12-14 years</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>non-pregnant woman 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>man 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, first trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, second trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td><td class="diag">8</td><td class=""></td><td class=""></td></tr><tr><th>pregnant, third trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">4</td><td class="">1</td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps (no checks) – WHO population group</h4><table><tr><th>truth \ answer</th><th>child 6-23 months</th><th>child 24-59 months</th><th>child 5-11 years</th><th>child 12-14 years</th><th>non-pregnant woman 15+ years</th><th>man 15+ years</th><th>pregnant, first trimester</th><th>pregnant, second trimester</th><th>pregnant, third trimester</th><th>none</th></tr><tr><th>child 6-23 months</th><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 24-59 months</th><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 5-11 years</th><td class=""></td><td class=""></td><td class="diag">4</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>child 12-14 years</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>non-pregnant woman 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>man 15+ years</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, first trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">2</td><td class=""></td><td class="diag">3</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>pregnant, second trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td><td class="diag">8</td><td class=""></td><td class=""></td></tr><tr><th>pregnant, third trimester</th><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model alone – Anaemia severity</h4><table><tr><th>truth \ answer</th><th>no anaemia</th><th>mild</th><th>moderate</th><th>severe</th><th>none</th></tr><tr><th>no anaemia</th><td class="diag">9</td><td class="">3</td><td class="">2</td><td class="">3</td><td class=""></td></tr><tr><th>mild</th><td class="">6</td><td class="diag">6</td><td class="">4</td><td class="">3</td><td class=""></td></tr><tr><th>moderate</th><td class=""></td><td class="">3</td><td class="diag">5</td><td class="">1</td><td class=""></td></tr><tr><th>severe</th><td class=""></td><td class="">2</td><td class="">1</td><td class="diag">2</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + full guideline – Anaemia severity</h4><table><tr><th>truth \ answer</th><th>no anaemia</th><th>mild</th><th>moderate</th><th>severe</th><th>none</th></tr><tr><th>no anaemia</th><td class="diag">7</td><td class="">5</td><td class="">1</td><td class="">4</td><td class=""></td></tr><tr><th>mild</th><td class="">6</td><td class="diag">10</td><td class=""></td><td class="">3</td><td class=""></td></tr><tr><th>moderate</th><td class=""></td><td class="">6</td><td class="diag">1</td><td class="">2</td><td class=""></td></tr><tr><th>severe</th><td class=""></td><td class="">1</td><td class="">1</td><td class="diag">3</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps + safety checks – Anaemia severity</h4><table><tr><th>truth \ answer</th><th>no anaemia</th><th>mild</th><th>moderate</th><th>severe</th><th>none</th></tr><tr><th>no anaemia</th><td class="diag">15</td><td class=""></td><td class="">1</td><td class=""></td><td class="">1</td></tr><tr><th>mild</th><td class=""></td><td class="diag">19</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><th>moderate</th><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td></tr><tr><th>severe</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td></tr></table></div><div class="cm"><h4>Local model + cloud-written steps (no checks) – Anaemia severity</h4><table><tr><th>truth \ answer</th><th>no anaemia</th><th>mild</th><th>moderate</th><th>severe</th><th>none</th></tr><tr><th>no anaemia</th><td class="diag">16</td><td class=""></td><td class="">1</td><td class=""></td><td class=""></td></tr><tr><th>mild</th><td class=""></td><td class="diag">18</td><td class="">1</td><td class=""></td><td class=""></td></tr><tr><th>moderate</th><td class=""></td><td class=""></td><td class="diag">9</td><td class=""></td><td class=""></td></tr><tr><th>severe</th><td class=""></td><td class=""></td><td class=""></td><td class="diag">5</td><td class=""></td></tr></table></div></details>
+<h2>Every case</h2><table><tr><th>Report</th><th>Correct answer</th><th>Local model alone</th><th>Local model + full guideline</th><th>Local model + cloud-written steps + safety checks</th><th>Local model + cloud-written steps (no checks)</th></tr><tr><td><details><summary>anaemia500</summary><pre>HAEMATOLOGY REPORT          Printed: 2026-06-08
+Patient: Ingrid Hansen   Sex: F   Age: 13 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+2026-06-06   Haemoglobin                14.4 g/dL
+2026-03-21   Haemoglobin                 6.0 g/dL
+2026-06-06   MCHC                        337 g/L
+2026-06-06   White cell count            4.2 x10^9/L
+2026-06-06   Platelets                   266 x10^9/L
+2026-06-06   Ferritin                     29 µg/L</pre></details></td><td>child 12-14 years<br>no anaemia</td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia501</summary><pre>Dear colleague,
+
+Re: Ida Lund, 34-year-old woman, letter dated 8 Jan 2026. Pregnant, 9 weeks.
+
+Seen because of tiredness. Blood results: haemoglobin (hb) 90 g/L on 3 Jan 2026. Other results: White cell count 9.9 x10^9/L, MCV 74 fL, Ferritin 134 µg/L, MCHC 335 g/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>pregnant, first trimester<br>moderate</td><td class="ok">pregnant, first trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>moderate<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, first trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, first trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia502</summary><pre>MyHealth portal export – Birgit Juhl (female, 37 years)
+Exported 12.04.2026
+Pregnant, 39 weeks
+
+[12.04.2026] CRP | 1 mg/L |
+[12.04.2026] Ferritin | 213 µg/L |
+[12.04.2026] Haemoglobin | 105 g/L |
+[26.09.2025] Haemoglobin | 75 g/L |
+[12.04.2026] MCV | 84 fL |</pre></details></td><td>pregnant, third trimester<br>mild</td><td class="bad">pregnant, third trimester<br>moderate<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, third trimester<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, third trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, third trimester<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia503</summary><pre>Dear colleague,
+
+Re: Lena Nielsen, 54-year-old woman, letter dated 15 Jul 2026.
+
+Seen because of tiredness. Blood results: hemoglobin 11.5 g/dL on 13 Nov 2025; hemoglobin 11.7 g/dL on 11 Jul 2026. Other results: White cell count 4.4 x10^9/L, Haematocrit 0.29 L/L, MCHC 333 g/L, CRP 10 mg/L, MCV 89 fL, Platelets 320 x10^9/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>non-pregnant woman 15+ years<br>mild</td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia504</summary><pre>CLINIC NOTE (17.10.2026)
+Patient: Anna Larsen, F, age 41 years
+G2P2, 10 weeks gestation
+
+Routine check. Full blood count: haemoglobin (hb) 6.5 mmol/L on 17.10.2026. Also: Platelets 185 x10^9/L, White cell count 5.8 x10^9/L, Haematocrit 0.43 L/L, MCHC 348 g/L, CRP 16 mg/L, Ferritin 155 µg/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, first trimester<br>mild</td><td class="bad">pregnant, first trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>severe<br><span class=ci>agreement 80%</span></td><td class="ok">pregnant, first trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, first trimester<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia505</summary><pre>HAEMATOLOGY REPORT          Printed: 24 Apr 2026
+Patient: Ingrid Nielsen   Sex: F   Age: 36 years   Pregnant, 31 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+19 Apr 2026  Hb                          8.7 g/dL
+19 Apr 2026  Haematocrit                0.30 L/L
+19 Apr 2026  Ferritin                    116 µg/L
+19 Apr 2026  HbA1c                        57 mmol/mol
+19 Apr 2026  MCV                          69 fL
+19 Apr 2026  MCHC                        320 g/L
+19 Apr 2026  Platelets                   380 x10^9/L</pre></details></td><td>pregnant, third trimester<br>moderate</td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, third trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, third trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia506</summary><pre>MyHealth portal export – Anna Hansen (female, 23 years)
+Exported 01.06.2026
+Pregnant, 18 weeks
+
+[27.05.2026] MCHC | 303 g/L |
+[27.05.2026] HbA1c | 49 mmol/mol |
+[27.05.2026] Hemoglobin | 7.0 mmol/L |
+[27.05.2026] MCV | 80 fL |
+[27.05.2026] Platelets | 310 x10^9/L |</pre></details></td><td>pregnant, second trimester<br>no anaemia</td><td class="bad">pregnant, first trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span><br><span class=flag>⚑ human review: self-check failed: number_not_in_evidence</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia507</summary><pre>HAEMATOLOGY REPORT          Printed: 14 Sep 2026
+Patient: Eva Pedersen   Sex: F   Age: 27 years   Pregnant, 26 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+9 Sep 2026   Haemoglobin                 116 g/L
+9 Sep 2026   White cell count            8.0 x10^9/L
+9 Sep 2026   MCHC                        304 g/L
+9 Sep 2026   HbA1c                        34 mmol/mol
+9 Sep 2026   MCV                          97 fL</pre></details></td><td>pregnant, second trimester<br>no anaemia</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 80%</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia508</summary><pre>HAEMATOLOGY REPORT          Printed: 19.03.2026
+Patient: Anna Hansen   Sex: F   Age: 12 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+19.03.2026   Hb                         15.0 g/dL
+19.03.2026   HbA1c                        43 mmol/mol
+19.03.2026   White cell count            6.2 x10^9/L
+19.03.2026   CRP                          39 mg/L
+19.03.2026   MCHC                        342 g/L
+19.03.2026   Ferritin                     12 µg/L</pre></details></td><td>child 12-14 years<br>no anaemia</td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia509</summary><pre>HAEMATOLOGY REPORT          Printed: 25 Oct 2026
+Patient: Birgit Bech   Sex: F   Age: 27 years   G2P0, 23 weeks gestation
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+21 Oct 2026  Haemoglobin (Hb)            7.3 g/dL
+21 Oct 2026  CRP                          37 mg/L
+21 Oct 2026  HbA1c                        43 mmol/mol
+21 Oct 2026  White cell count            4.5 x10^9/L
+21 Oct 2026  Haematocrit                0.35 L/L
+21 Oct 2026  MCV                          95 fL</pre></details></td><td>pregnant, second trimester<br>moderate</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span><br><span class=flag>⚑ human review: self-check failed: number_not_in_evidence</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia510</summary><pre>CLINIC NOTE (19.09.2026)
+Patient: Sofia Krag, F, age 37 years
+G1P1, 16 weeks gestation
+
+Routine check. Full blood count: hemoglobin 54 g/L on 19.07.2026; hemoglobin 77 g/L on 18.09.2026. Also: MCHC 333 g/L, White cell count 5.8 x10^9/L, MCV 97 fL, CRP 6 mg/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, second trimester<br>moderate</td><td class="bad">pregnant, first trimester<br>moderate<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia511</summary><pre>HAEMATOLOGY REPORT          Printed: 25 Aug 2026
+Patient: Karin Dahl   Sex: F   Age: 68 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+6 Jul 2026   Hemoglobin                  7.0 mmol/L
+25 Aug 2026  Hemoglobin                  8.3 mmol/L
+25 Aug 2026  CRP                          14 mg/L
+25 Aug 2026  MCV                          97 fL
+25 Aug 2026  Ferritin                    219 µg/L
+25 Aug 2026  Platelets                   259 x10^9/L
+25 Aug 2026  White cell count            6.9 x10^9/L
+25 Aug 2026  MCHC                        355 g/L</pre></details></td><td>non-pregnant woman 15+ years<br>no anaemia</td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia512</summary><pre>Dear colleague,
+
+Re: Henrik Berg, 13 years-old boy, letter dated 17 Aug 2026.
+
+Seen because of tiredness. Blood results: Hb 7.2 mmol/L on 14 Aug 2026. Other results: Platelets 243 x10^9/L, MCHC 317 g/L, CRP 26 mg/L, White cell count 9.6 x10^9/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>child 12-14 years<br>mild</td><td class="bad">child 12-14 years<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">child 5-11 years<br>severe<br><span class=ci>agreement 80%</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia513</summary><pre>HAEMATOLOGY REPORT          Printed: 12.02.2026
+Patient: Lena Dahl   Sex: F   Age: 19 years   Pregnant, 9 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+09.02.2026   Hemoglobin                   92 g/L
+09.02.2026   MCHC                        313 g/L
+09.02.2026   HbA1c                        40 mmol/mol
+09.02.2026   MCV                          70 fL
+09.02.2026   CRP                          34 mg/L
+09.02.2026   Ferritin                    112 µg/L</pre></details></td><td>pregnant, first trimester<br>moderate</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, first trimester<br>moderate<br><span class=ci>agreement 100%</span><br><span class=flag>⚑ human review: self-check failed: number_not_in_evidence</span></td><td class="ok">pregnant, first trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia514</summary><pre>HAEMATOLOGY REPORT          Printed: 22 Sep 2026
+Patient: Thomas Dahl   Sex: M   Age: 64 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+20 Sep 2026  Hb                          117 g/L
+11 Jun 2026  Hb                          113 g/L
+20 Sep 2026  Haematocrit                0.31 L/L
+20 Sep 2026  CRP                          16 mg/L
+20 Sep 2026  MCHC                        354 g/L
+20 Sep 2026  White cell count            9.0 x10^9/L
+20 Sep 2026  HbA1c                        55 mmol/mol
+20 Sep 2026  Ferritin                    180 µg/L</pre></details></td><td>man 15+ years<br>mild</td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 80%</span></td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia515</summary><pre>MyHealth portal export – Sofia Lund (female, 50 years)
+Exported 24 Apr 2026
+
+[23 Apr 2026] White cell count | 9.3 x10^9/L |
+[23 Apr 2026] Platelets | 281 x10^9/L |
+[23 Apr 2026] Hb | 8.0 mmol/L |
+[23 Apr 2026] MCHC | 351 g/L |
+[23 Apr 2026] Ferritin | 153 µg/L |
+[23 Apr 2026] CRP | 2 mg/L |
+[23 Apr 2026] Haematocrit | 0.29 L/L |</pre></details></td><td>non-pregnant woman 15+ years<br>no anaemia</td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 80%</span></td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 80%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia516</summary><pre>MyHealth portal export – Ingrid Moller (female, 56 years)
+Exported 10.05.2026
+
+[10.05.2026] Platelets | 188 x10^9/L |
+[10.05.2026] White cell count | 8.7 x10^9/L |
+[10.05.2026] Hb | 114 g/L |
+[10.05.2026] MCHC | 301 g/L |
+[10.05.2026] Ferritin | 59 µg/L |
+[10.05.2026] CRP | 40 mg/L |
+[10.05.2026] Haematocrit | 0.38 L/L |</pre></details></td><td>non-pregnant woman 15+ years<br>mild</td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia517</summary><pre>MyHealth portal export – Ole Moller (male, 15 months)
+Exported 2026-09-11
+
+[2026-09-09] CRP | 17 mg/L |
+[2026-09-09] Ferritin | 130 µg/L |
+[2026-09-09] Haemoglobin | 10.8 g/dL |
+[2026-09-09] Platelets | 190 x10^9/L |
+[2026-09-09] MCHC | 300 g/L |</pre></details></td><td>child 6-23 months<br>no anaemia</td><td class="bad">child 5-11 years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">child 24-59 months<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia518</summary><pre>CLINIC NOTE (2026-10-16)
+Patient: Sofia Larsen, F, age 29 years
+G3P0, 36 weeks gestation
+
+Routine check. Full blood count: haemoglobin 80 g/L on 2026-10-14. Also: Haematocrit 0.28 L/L, HbA1c 60 mmol/mol, White cell count 4.8 x10^9/L, Ferritin 184 µg/L, Platelets 308 x10^9/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, third trimester<br>moderate</td><td class="bad">pregnant, first trimester<br>moderate<br><span class=ci>agreement 80%</span></td><td class="bad">pregnant, third trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, third trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, third trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia519</summary><pre>CLINIC NOTE (22 Nov 2026)
+Patient: Jens Dahl, M, age 13 years
+
+Routine check. Full blood count: Hb 117 g/L on 6 Jan 2026; Hb 116 g/L on 20 Nov 2026. Also: MCV 78 fL, HbA1c 43 mmol/mol, Ferritin 163 µg/L, Haematocrit 0.30 L/L, MCHC 308 g/L, White cell count 5.7 x10^9/L.
+Plan: review at next visit.</pre></details></td><td>child 12-14 years<br>mild</td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia520</summary><pre>Dear colleague,
+
+Re: Mikkel Krag, 14 years-old boy, letter dated 13.03.2026.
+
+Seen because of tiredness. Blood results: haemoglobin 117 g/L on 13.03.2026. Other results: MCV 93 fL, Platelets 397 x10^9/L, Ferritin 217 µg/L, MCHC 321 g/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>child 12-14 years<br>mild</td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 12-14 years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia521</summary><pre>CLINIC NOTE (2026-03-31)
+Patient: Ingrid Larsen, F, age 36 years
+G2P2, 36 weeks gestation
+
+Routine check. Full blood count: haemoglobin (hb) 10.7 g/dL on 2026-03-31. Also: HbA1c 48 mmol/mol, Platelets 252 x10^9/L, Ferritin 127 µg/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, third trimester<br>mild</td><td class="bad">pregnant, first trimester<br>moderate<br><span class=ci>agreement 80%</span></td><td class="bad">pregnant, third trimester<br>severe<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, third trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, third trimester<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia522</summary><pre>HAEMATOLOGY REPORT          Printed: 2026-07-29
+Patient: Eva Dahl   Sex: F   Age: 11 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+2026-07-26   Hb                          112 g/L
+2026-07-26   Ferritin                     67 µg/L
+2026-07-26   Haematocrit                0.46 L/L
+2026-07-26   HbA1c                        35 mmol/mol</pre></details></td><td>child 5-11 years<br>mild</td><td class="bad">child 5-11 years<br>no anaemia<br><span class=ci>agreement 80%</span></td><td class="bad">child 5-11 years<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 5-11 years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 5-11 years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia523</summary><pre>CLINIC NOTE (06.01.2026)
+Patient: Hanne Vestergaard, F, age 19 years
+Gestation: 8+4 weeks
+
+Routine check. Full blood count: haemoglobin (hb) 120 g/L on 02.01.2026. Also: MCV 84 fL, CRP 24 mg/L, MCHC 339 g/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, first trimester<br>no anaemia</td><td class="bad">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia524</summary><pre>Dear colleague,
+
+Re: Maria Hansen, 27-year-old woman, letter dated 19.04.2026. Pregnant, 18 weeks.
+
+Seen because of tiredness. Blood results: haemoglobin 12.4 g/dL on 19.04.2026. Other results: Ferritin 28 µg/L, MCHC 332 g/L, HbA1c 45 mmol/mol, White cell count 11.1 x10^9/L, Platelets 314 x10^9/L, MCV 93 fL.
+
+Kind regards,
+Dr. Example</pre></details></td><td>pregnant, second trimester<br>no anaemia</td><td class="bad">pregnant, first trimester<br>no anaemia<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia525</summary><pre>Dear colleague,
+
+Re: Eva Jensen, 67-year-old woman, letter dated 02.04.2026.
+
+Seen because of tiredness. Blood results: haemoglobin (hb) 65 g/L on 31.03.2026. Other results: HbA1c 59 mmol/mol, CRP 33 mg/L, Haematocrit 0.39 L/L, Platelets 375 x10^9/L, Ferritin 92 µg/L, White cell count 10.4 x10^9/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>non-pregnant woman 15+ years<br>severe</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 80%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia526</summary><pre>MyHealth portal export – Eva Holm (female, 38 years)
+Exported 2026-09-21
+G2P2, 24 weeks gestation
+
+[2026-09-21] Ferritin | 36 µg/L |
+[2026-09-21] White cell count | 4.8 x10^9/L |
+[2026-09-21] Haemoglobin (Hb) | 10.0 g/dL |
+[2025-10-22] Haemoglobin (Hb) | 10.9 g/dL |
+[2026-09-21] CRP | 10 mg/L |
+[2026-09-21] Haematocrit | 0.44 L/L |</pre></details></td><td>pregnant, second trimester<br>mild</td><td class="bad">pregnant, first trimester<br>moderate<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia527</summary><pre>CLINIC NOTE (02.10.2026)
+Patient: Sofia Nielsen, F, age 35 years
+G2P0, 22 weeks gestation
+
+Routine check. Full blood count: haemoglobin 6.1 mmol/L on 27.07.2026; haemoglobin 4.7 mmol/L on 02.10.2026. Also: Haematocrit 0.34 L/L, CRP 15 mg/L, HbA1c 54 mmol/mol, White cell count 4.3 x10^9/L, MCHC 351 g/L, Ferritin 29 µg/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, second trimester<br>moderate</td><td class="bad">pregnant, first trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>severe<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia528</summary><pre>MyHealth portal export – Karin Bech (female, 58 months)
+Exported 19 Nov 2026
+
+[17 Nov 2026] White cell count | 5.3 x10^9/L |
+[17 Nov 2026] MCHC | 344 g/L |
+[8 Apr 2026] Hb | 3.0 mmol/L |
+[17 Nov 2026] Hb | 3.9 mmol/L |
+[17 Nov 2026] Ferritin | 200 µg/L |
+[17 Nov 2026] Platelets | 215 x10^9/L |
+[17 Nov 2026] HbA1c | 61 mmol/mol |</pre></details></td><td>child 24-59 months<br>severe</td><td class="bad">child 5-11 years<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">child 24-59 months<br>moderate<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 24-59 months<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">child 24-59 months<br>severe<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia529</summary><pre>CLINIC NOTE (04.07.2026)
+Patient: Birgit Hansen, F, age 10 years
+
+Routine check. Full blood count: haemoglobin 9.2 g/dL on 28.10.2025; haemoglobin 6.2 g/dL on 02.07.2026. Also: White cell count 8.3 x10^9/L, Haematocrit 0.41 L/L, CRP 8 mg/L, MCHC 332 g/L.
+Plan: review at next visit.</pre></details></td><td>child 5-11 years<br>severe</td><td class="ok">child 5-11 years<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">child 5-11 years<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">child 5-11 years<br>severe<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia530</summary><pre>HAEMATOLOGY REPORT          Printed: 20.06.2026
+Patient: Karin Hansen   Sex: F   Age: 39 years   Gestation: 7+4 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+18.06.2026   Haemoglobin                10.6 g/dL
+09.06.2025   Haemoglobin                13.1 g/dL
+18.06.2026   MCHC                        334 g/L
+18.06.2026   Ferritin                    120 µg/L
+18.06.2026   HbA1c                        55 mmol/mol
+18.06.2026   Haematocrit                0.40 L/L
+18.06.2026   Platelets                   257 x10^9/L
+18.06.2026   CRP                           2 mg/L</pre></details></td><td>pregnant, first trimester<br>mild</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="bad">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, first trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia531</summary><pre>CLINIC NOTE (07.11.2026)
+Patient: Erik Moller, M, age 54 months
+
+Routine check. Full blood count: haemoglobin 8.8 mmol/L on 07.11.2026. Also: Platelets 355 x10^9/L, White cell count 9.9 x10^9/L, MCV 71 fL.
+Plan: review at next visit.</pre></details></td><td>child 24-59 months<br>no anaemia</td><td class="bad">child 24-59 months<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">child 24-59 months<br>severe<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia532</summary><pre>CLINIC NOTE (31 Aug 2026)
+Patient: Niels Lund, M, age 10 years
+
+Routine check. Full blood count: haemoglobin 85 g/L on 20 Jul 2026; haemoglobin 112 g/L on 31 Aug 2026. Also: MCV 87 fL, Ferritin 21 µg/L, White cell count 5.0 x10^9/L, CRP 33 mg/L, MCHC 332 g/L, HbA1c 37 mmol/mol.
+Plan: review at next visit.</pre></details></td><td>child 5-11 years<br>mild</td><td class="bad">child 5-11 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">child 5-11 years<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 5-11 years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 5-11 years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia533</summary><pre>Dear colleague,
+
+Re: Søren Dahl, 11 months-old boy, letter dated 13.10.2026.
+
+Seen because of tiredness. Blood results: haemoglobin 10.2 g/dL on 02.07.2026; haemoglobin 13.3 g/dL on 13.10.2026. Other results: Haematocrit 0.26 L/L, MCHC 352 g/L, White cell count 9.5 x10^9/L, Ferritin 43 µg/L, MCV 94 fL.
+
+Kind regards,
+Dr. Example</pre></details></td><td>child 6-23 months<br>no anaemia</td><td class="bad">child 24-59 months<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia534</summary><pre>Dear colleague,
+
+Re: Eva Juhl, 31-year-old woman, letter dated 20 Apr 2026. Gestation: 19+0 weeks.
+
+Seen because of tiredness. Blood results: Hb 10.1 g/dL on 18 Apr 2026; Hb 6.1 g/dL on 5 Dec 2025. Other results: Platelets 394 x10^9/L, MCHC 323 g/L, Ferritin 206 µg/L, White cell count 6.9 x10^9/L, Haematocrit 0.28 L/L.
+
+Kind regards,
+Dr. Example</pre></details></td><td>pregnant, second trimester<br>mild</td><td class="bad">pregnant, first trimester<br>severe<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">pregnant, second trimester<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia535</summary><pre>CLINIC NOTE (17 Jan 2026)
+Patient: Anna Larsen, F, age 62 years
+
+Routine check. Full blood count: haemoglobin 151 g/L on 15 Jan 2026. Also: CRP 20 mg/L, MCHC 344 g/L, White cell count 11.2 x10^9/L.
+Plan: review at next visit.</pre></details></td><td>non-pregnant woman 15+ years<br>no anaemia</td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia536</summary><pre>MyHealth portal export – Peter Andersen (male, 26 years)
+Exported 20.04.2026
+
+[18.04.2026] Platelets | 278 x10^9/L |
+[18.04.2026] Ferritin | 216 µg/L |
+[18.04.2026] Haemoglobin | 10.3 g/dL |
+[18.04.2026] MCHC | 325 g/L |
+[18.04.2026] MCV | 73 fL |
+[18.04.2026] White cell count | 6.5 x10^9/L |
+[18.04.2026] CRP | 10 mg/L |</pre></details></td><td>man 15+ years<br>moderate</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">man 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">man 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia537</summary><pre>HAEMATOLOGY REPORT          Printed: 2026-11-12
+Patient: Peter Holm   Sex: M   Age: 17 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+2026-03-08   Hemoglobin                  6.4 g/dL
+2026-11-07   Hemoglobin                 12.1 g/dL
+2026-11-07   Ferritin                    115 µg/L
+2026-11-07   Haematocrit                0.35 L/L
+2026-11-07   MCHC                        348 g/L</pre></details></td><td>man 15+ years<br>mild</td><td class="bad">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 80%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia538</summary><pre>CLINIC NOTE (21.03.2026)
+Patient: Lena Krag, F, age 29 years
+Gestation: 17+6 weeks
+
+Routine check. Full blood count: hemoglobin 10.8 g/dL on 19.03.2026; hemoglobin 6.1 g/dL on 07.11.2025. Also: Haematocrit 0.26 L/L, MCV 88 fL, MCHC 312 g/L, CRP 38 mg/L, White cell count 8.9 x10^9/L, Platelets 233 x10^9/L.
+Plan: review at next visit.</pre></details></td><td>pregnant, second trimester<br>no anaemia</td><td class="bad">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 80%</span></td><td class="bad">pregnant, second trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia539</summary><pre>MyHealth portal export – Ole Berg (male, 77 years)
+Exported 2026-04-30
+
+[2026-04-25] Ferritin | 50 µg/L |
+[2026-04-25] Platelets | 361 x10^9/L |
+[2026-04-25] Hemoglobin | 123 g/L |
+[2026-04-25] Haematocrit | 0.27 L/L |
+[2026-04-25] HbA1c | 61 mmol/mol |</pre></details></td><td>man 15+ years<br>mild</td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 80%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia540</summary><pre>MyHealth portal export – Maria Pedersen (female, 23 months)
+Exported 08.09.2026
+
+[06.09.2026] Ferritin | 160 µg/L |
+[06.09.2026] MCHC | 355 g/L |
+[06.09.2026] Hemoglobin | 8.1 g/dL |
+[06.09.2026] MCV | 80 fL |
+[06.09.2026] Platelets | 326 x10^9/L |
+[06.09.2026] HbA1c | 44 mmol/mol |</pre></details></td><td>child 6-23 months<br>moderate</td><td class="bad">child 24-59 months<br>moderate<br><span class=ci>agreement 100%</span></td><td class="bad">child 24-59 months<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>moderate<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>moderate<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia541</summary><pre>MyHealth portal export – Eva Hansen (female, 58 months)
+Exported 10.05.2026
+
+[05.05.2026] CRP | 20 mg/L |
+[05.05.2026] White cell count | 8.0 x10^9/L |
+[26.02.2026] Hemoglobin | 53 g/L |
+[05.05.2026] Hemoglobin | 104 g/L |
+[05.05.2026] HbA1c | 48 mmol/mol |
+[05.05.2026] MCHC | 339 g/L |
+[05.05.2026] Platelets | 233 x10^9/L |</pre></details></td><td>child 24-59 months<br>mild</td><td class="bad">child 24-59 months<br>no anaemia<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">child 24-59 months<br>no anaemia<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 24-59 months<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 24-59 months<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia542</summary><pre>HAEMATOLOGY REPORT          Printed: 28.06.2026
+Patient: Anna Nielsen   Sex: F   Age: 87 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+27.06.2026   Haemoglobin                 139 g/L
+27.06.2026   Haematocrit                0.32 L/L
+27.06.2026   HbA1c                        36 mmol/mol
+27.06.2026   White cell count           11.1 x10^9/L</pre></details></td><td>non-pregnant woman 15+ years<br>no anaemia</td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span><br><span class=flag>⚑ human review: self-check failed: evidence_not_in_report</span></td><td class="ok">non-pregnant woman 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia543</summary><pre>HAEMATOLOGY REPORT          Printed: 22 Feb 2026
+Patient: Niels Nielsen   Sex: M   Age: 40 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+19 Feb 2026  Hb                          115 g/L
+19 Feb 2026  MCHC                        321 g/L
+19 Feb 2026  White cell count           11.3 x10^9/L
+19 Feb 2026  CRP                          28 mg/L
+19 Feb 2026  Haematocrit                0.31 L/L</pre></details></td><td>man 15+ years<br>mild</td><td class="bad">man 15+ years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">man 15+ years<br>mild<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia544</summary><pre>HAEMATOLOGY REPORT          Printed: 2026-01-17
+Patient: Karin Nielsen   Sex: F   Age: 28 years   Pregnant, 35 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+2026-01-16   Hb                          8.3 mmol/L
+2026-01-16   MCHC                        322 g/L
+2026-01-16   MCV                          82 fL
+2026-01-16   HbA1c                        55 mmol/mol
+2026-01-16   Ferritin                    201 µg/L
+2026-01-16   Haematocrit                0.34 L/L
+2026-01-16   CRP                          34 mg/L</pre></details></td><td>pregnant, third trimester<br>no anaemia</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="bad">pregnant, third trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">None<br>None<br><span class=ci>agreement 100%</span><br><span class=flag>⚑ human review: no usable answer; self-check failed: combine_error, unparsed_json</span></td><td class="ok">pregnant, third trimester<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia545</summary><pre>MyHealth portal export – Lars Hansen (male, 8 years)
+Exported 3 Sep 2026
+
+[2 Sep 2026] Haematocrit | 0.33 L/L |
+[2 Sep 2026] HbA1c | 47 mmol/mol |
+[2 Sep 2026] Haemoglobin | 7.9 mmol/L |
+[3 Oct 2025] Haemoglobin | 5.9 mmol/L |
+[2 Sep 2026] Ferritin | 189 µg/L |</pre></details></td><td>child 5-11 years<br>no anaemia</td><td class="bad">child 5-11 years<br>severe<br><span class=ci>agreement 100%</span></td><td class="bad">child 5-11 years<br>severe<br><span class=ci>agreement 80%</span></td><td class="ok">child 5-11 years<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 5-11 years<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia546</summary><pre>Dear colleague,
+
+Re: Hanne Lund, 60-year-old woman, letter dated 05.02.2026.
+
+Seen because of tiredness. Blood results: haemoglobin 7.3 mmol/L on 17.07.2025; haemoglobin 4.0 mmol/L on 05.02.2026. Other results: CRP 28 mg/L, White cell count 4.2 x10^9/L, Ferritin 17 µg/L, Platelets 405 x10^9/L, HbA1c 36 mmol/mol.
+
+Kind regards,
+Dr. Example</pre></details></td><td>non-pregnant woman 15+ years<br>severe</td><td class="bad">pregnant, first trimester<br>severe<br><span class=ci>agreement 60%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">pregnant, third trimester<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia547</summary><pre>HAEMATOLOGY REPORT          Printed: 22.01.2026
+Patient: Ingrid Bech   Sex: F   Age: 55 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+21.01.2026   Hemoglobin                   72 g/L
+17.06.2025   Hemoglobin                   65 g/L
+21.01.2026   MCHC                        343 g/L
+21.01.2026   White cell count            5.4 x10^9/L
+21.01.2026   Ferritin                     82 µg/L</pre></details></td><td>non-pregnant woman 15+ years<br>severe</td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="bad">non-pregnant woman 15+ years<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td><td class="ok">non-pregnant woman 15+ years<br>severe<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia548</summary><pre>CLINIC NOTE (19.06.2026)
+Patient: Ida Bech, F, age 34 months
+
+Routine check. Full blood count: haemoglobin 12.1 g/dL on 14.06.2026. Also: HbA1c 57 mmol/mol, Platelets 162 x10^9/L, Ferritin 177 µg/L.
+Plan: review at next visit.</pre></details></td><td>child 24-59 months<br>no anaemia</td><td class="ok">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="bad">child 24-59 months<br>mild<br><span class=ci>agreement 80%</span></td><td class="ok">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td><td class="ok">child 24-59 months<br>no anaemia<br><span class=ci>agreement 100%</span></td></tr><tr><td><details><summary>anaemia549</summary><pre>MyHealth portal export – Thomas Andersen (male, 8 months)
+Exported 27 Aug 2026
+
+[27 Aug 2026] MCV | 78 fL |
+[27 Aug 2026] Haematocrit | 0.29 L/L |
+[6 Feb 2026] Hb | 115 g/L |
+[27 Aug 2026] Hb | 98 g/L |
+[27 Aug 2026] HbA1c | 61 mmol/mol |
+[27 Aug 2026] CRP | 17 mg/L |</pre></details></td><td>child 6-23 months<br>mild</td><td class="ok">child 6-23 months<br>mild<br><span class=ci>agreement 40%</span><br><span class=flag>⚑ human review: runs disagree</span></td><td class="ok">child 6-23 months<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>mild<br><span class=ci>agreement 100%</span></td><td class="ok">child 6-23 months<br>mild<br><span class=ci>agreement 100%</span></td></tr></table>
+</body></html>

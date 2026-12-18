@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Before / after: WHO anaemia classification</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1200px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.4}
+table{border-collapse:collapse;margin:.5rem 0 1.5rem} td,th{border:1px solid #ddd;padding:.3rem .6rem;text-align:left;vertical-align:top}
+th{background:#f4f4f4} .ci{color:#777;font-size:.85em} .good{color:#176f2c;font-weight:600} .bad{color:#b3261e;font-weight:600}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:.6rem 1rem} .summary li{margin:.3rem 0}
+table.diff{font-family:ui-monospace,monospace;font-size:.8em;width:100%} .diff_add{background:#d7f5dd}
+.diff_chg{background:#fff3b0} .diff_sub{background:#fbd5d5} td.diff_header{color:#999} code{background:#f4f4f4;padding:0 .2rem}
+</style></head><body>
+<h1>Before / after: WHO anaemia classification</h1>
+<p>Version compared: <b>orchestrated</b>. Before: <code>anaemia_medgemma_4b_test_anaemia_steps_v0</code> (instructions <code>anaemia_steps_v0.json</code>).
+After: <code>anaemia_medgemma_4b_test_anaemia_steps_fb20261217-2110</code> (instructions <code>anaemia_steps_fb20261217-2110.json</code>).
+50 reports, 5 runs each, local model medgemma:4b.</p>
+<h2>In short</h2><ul class=summary>
+<li>All answers right: 94% before, 92% after (0 reports fixed, 1 broken).</li>
+<li>On 50 reports this could still be chance (exact McNemar p = 1.00); test on more reports before relying on it.</li>
+<li>Answered without a human: 90% before, 88% after (0 no longer flagged, 1 newly flagged).</li>
+</ul>
+<p class=note>The feedback counts came from a run on these same reports, so this is an optimistic test. Only counts were used, never the reports, but for a fair result also test the new instructions on reports the feedback never came from.</p>
+<h2>Results</h2><table><tr><th></th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><td>All answers right (full)</td><td>94% <span class=ci>(84%–98%, 47/50)</span></td><td>92% <span class=ci>(81%–97%, 46/50)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>  WHO population group</td><td>94% <span class=ci>(84%–98%, 47/50)</span></td><td>92% <span class=ci>(81%–97%, 46/50)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>  Anaemia severity</td><td>96% <span class=ci>(87%–99%, 48/50)</span></td><td>94% <span class=ci>(84%–98%, 47/50)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>Answered without a human (coverage)</td><td>90% <span class=ci>(79%–96%, 45/50)</span></td><td>88% <span class=ci>(76%–94%, 44/50)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>Right among those answered</td><td>96% <span class=ci>(85%–99%, 43/45)</span></td><td>93% <span class=ci>(82%–98%, 41/44)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>Errors caught by the flag</td><td>33% <span class=ci>(6%–79%, 1/3)</span></td><td>25% <span class=ci>(5%–70%, 1/4)</span></td><td class='bad'>-8 pts</td></tr>
+<tr><td>Right answers flagged anyway (false alarms)</td><td>9% <span class=ci>(3%–20%, 4/47)</span></td><td>11% <span class=ci>(5%–23%, 5/46)</span></td><td class='bad'>+2 pts</td></tr>
+<tr><td>No usable answer (cases)</td><td>1</td><td>1</td><td class=''>same</td></tr>
+<tr><td>Mean agreement between runs</td><td>100%</td><td>100%</td><td class=''>same</td></tr>
+<tr><td>All runs identical</td><td>100% <span class=ci>(93%–100%, 50/50)</span></td><td>100% <span class=ci>(93%–100%, 50/50)</span></td><td class=''>same</td></tr>
+<tr><td>Reading step &#x27;patient&#x27; right</td><td>96% <span class=ci>(93%–98%, 240/250)</span></td><td>94% <span class=ci>(90%–96%, 235/250)</span></td><td class='bad'>-2 pts</td></tr>
+<tr><td>  step &#x27;patient&#x27; needed a retry (runs)</td><td>15</td><td>7</td><td class='good'>-8</td></tr>
+<tr><td>Reading step &#x27;haemoglobin&#x27; right</td><td>84% <span class=ci>(79%–88%, 209/250)</span></td><td>83% <span class=ci>(78%–87%, 208/250)</span></td><td class='bad'>-0 pts</td></tr>
+<tr><td>  step &#x27;haemoglobin&#x27; needed a retry (runs)</td><td>18</td><td>18</td><td class=''>same</td></tr>
+<tr><td>Anaemia (any severity): sensitivity</td><td>100% <span class=ci>(90%–100%, 33/33)</span></td><td>100% <span class=ci>(90%–100%, 33/33)</span></td><td class=''>same</td></tr>
+<tr><td>Anaemia (any severity): specificity</td><td>94% <span class=ci>(73%–99%, 16/17)</span></td><td>94% <span class=ci>(73%–99%, 16/17)</span></td><td class=''>same</td></tr>
+<tr><td>Moderate or severe anaemia: sensitivity</td><td>100% <span class=ci>(78%–100%, 14/14)</span></td><td>100% <span class=ci>(78%–100%, 14/14)</span></td><td class=''>same</td></tr>
+<tr><td>Moderate or severe anaemia: specificity</td><td>97% <span class=ci>(86%–100%, 35/36)</span></td><td>94% <span class=ci>(82%–98%, 34/36)</span></td><td class='bad'>-3 pts</td></tr>
+<tr><td>Severe anaemia: sensitivity</td><td>100% <span class=ci>(57%–100%, 5/5)</span></td><td>100% <span class=ci>(57%–100%, 5/5)</span></td><td class=''>same</td></tr>
+<tr><td>Severe anaemia: specificity</td><td>100% <span class=ci>(92%–100%, 45/45)</span></td><td>100% <span class=ci>(92%–100%, 45/45)</span></td><td class=''>same</td></tr>
+</table>
+<h2>Report by report</h2><table>
+<tr><td>Right before and after</td><td>46</td></tr>
+<tr><td>Wrong before, <b>right after</b> (fixed)</td><td class=good>0</td></tr>
+<tr><td>Right before, <b>wrong after</b> (broken)</td><td class=bad>1</td></tr>
+<tr><td>Wrong before and after</td><td>3</td></tr>
+<tr><td>Exact McNemar p-value (fixed vs broken)</td><td>1.000</td></tr></table>
+<p>Fixed: none<br>Broken: anaemia530</p>
+<h2>Self-check failures (runs)</h2><table><tr><th>Step</th><th>Problem</th><th>First try: before</th><th>First try: after</th><th>After retries: before</th><th>After retries: after</th></tr>
+<tr><td>haemoglobin</td><td>evidence_not_in_report</td><td>7</td><td class='bad'>9</td><td>5</td><td class=''>5</td></tr>
+<tr><td>haemoglobin</td><td>number_not_in_evidence</td><td>5</td><td class='bad'>6</td><td>5</td><td class=''>5</td></tr>
+<tr><td>haemoglobin</td><td>unparsed_json</td><td>6</td><td class='good'>3</td><td>5</td><td class=''>5</td></tr>
+<tr><td>patient</td><td>evidence_not_in_report</td><td>5</td><td class='good'>1</td><td>0</td><td class='bad'>1</td></tr>
+<tr><td>patient</td><td>number_not_in_evidence</td><td>10</td><td class='good'>7</td><td>10</td><td class='good'>3</td></tr>
+</table>
+<h2>The feedback round</h2><p>Round record: <code>results\feedback_rounds\anaemia_20261217-2110</code>, cloud model claude-opus-5-5, 2026-12-17T21:10:29, 30 practice reports. What was sent to Claude is in <code>feedback_sent.json</code> and <code>sent_to_claude/</code>.</p><table><tr><th>Step</th><th>Practice before</th><th>Practice after</th><th>Result</th></tr>
+<tr><td>patient</td><td>97%</td><td>97%</td><td>kept</td></tr>
+<tr><td>haemoglobin</td><td>87%</td><td>50%</td><td>rejected (did worse on practice)</td></tr>
+</table>
+<h2>Instructions</h2>
+<h3>patient</h3>
+    <table class="diff" id="difflib_chg_to0__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">before</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">after</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"><a href="#difflib_chg_to0__0">f</a></td><td class="diff_header" id="from0_1">1</td><td nowrap="nowrap">Read&nbsp;the&nbsp;report&nbsp;below&nbsp;and&nbsp;return&nbsp;facts&nbsp;about&nbsp;the&nbsp;person.</td><td class="diff_next"><a href="#difflib_chg_to0__0">f</a></td><td class="diff_header" id="to0_1">1</td><td nowrap="nowrap">Read&nbsp;the&nbsp;report&nbsp;below&nbsp;and&nbsp;return&nbsp;facts&nbsp;about&nbsp;the&nbsp;person.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_2">2</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_2">2</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_3">3</td><td nowrap="nowrap">Rules:</td><td class="diff_next"></td><td class="diff_header" id="to0_3">3</td><td nowrap="nowrap">Rules:</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to0__0"></td><td class="diff_header" id="from0_4">4</td><td nowrap="nowrap">-&nbsp;age_value&nbsp;and&nbsp;age_unit:&nbsp;the&nbsp;age&nbsp;as&nbsp;written.&nbsp;"18&nbsp;months"&nbsp;gives&nbsp;age_value&nbsp;18,&nbsp;ag</td><td class="diff_next"></td><td class="diff_header" id="to0_4">4</td><td nowrap="nowrap">-&nbsp;age_value&nbsp;and&nbsp;age_unit:&nbsp;the&nbsp;age&nbsp;as&nbsp;written.&nbsp;"18&nbsp;months"&nbsp;gives&nbsp;age_value&nbsp;18,&nbsp;ag</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">e_unit&nbsp;"months".&nbsp;"54&nbsp;years",&nbsp;"54&nbsp;y",&nbsp;"54-year-old"&nbsp;give&nbsp;age_value&nbsp;54,&nbsp;age_unit&nbsp;"</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">e_unit&nbsp;"months".&nbsp;"54&nbsp;years",&nbsp;"54&nbsp;y",&nbsp;"54-year-old"&nbsp;give&nbsp;age_value&nbsp;54,&nbsp;age_unit&nbsp;"</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">years".&nbsp;Do&nbsp;not&nbsp;convert&nbsp;months&nbsp;to&nbsp;years.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">years".&nbsp;Do&nbsp;not&nbsp;convert&nbsp;months&nbsp;to&nbsp;years.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_5">5</td><td nowrap="nowrap">-&nbsp;sex:&nbsp;"female"&nbsp;or&nbsp;"male".&nbsp;"F",&nbsp;"woman",&nbsp;"girl",&nbsp;"she"&nbsp;mean&nbsp;female.&nbsp;"M",&nbsp;"man",&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to0_5">5</td><td nowrap="nowrap">-&nbsp;sex:&nbsp;"female"&nbsp;or&nbsp;"male".&nbsp;"F",&nbsp;"woman",&nbsp;"girl",&nbsp;"she"&nbsp;mean&nbsp;female.&nbsp;"M",&nbsp;"man",&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">"boy",&nbsp;"he"&nbsp;mean&nbsp;male.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">"boy",&nbsp;"he"&nbsp;mean&nbsp;male.</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to0__top">t</a></td><td class="diff_header" id="from0_6">6</td><td nowrap="nowrap">-&nbsp;pregnant:&nbsp;true&nbsp;only&nbsp;if&nbsp;the&nbsp;report&nbsp;says&nbsp;the&nbsp;person&nbsp;is&nbsp;pregnant&nbsp;(for&nbsp;example&nbsp;"Pr</td><td class="diff_next"><a href="#difflib_chg_to0__top">t</a></td><td class="diff_header" id="to0_6">6</td><td nowrap="nowrap">-&nbsp;pregnant:&nbsp;true&nbsp;only&nbsp;if&nbsp;the&nbsp;report&nbsp;says&nbsp;the&nbsp;person&nbsp;is&nbsp;pregnant<span class="diff_add">&nbsp;now</span>&nbsp;(for&nbsp;example</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">egnant",&nbsp;"weeks&nbsp;gestation",&nbsp;"Gestation:",&nbsp;"G2P1"<span class="diff_chg">)</span>.&nbsp;Otherwise&nbsp;false.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;"Pregnant",&nbsp;"weeks&nbsp;gestation",&nbsp;"Gestation:",<span class="diff_add">&nbsp;"GA&nbsp;22+3",&nbsp;"22/40").</span>&nbsp;"G2P1"<span class="diff_chg">&nbsp;alone&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_chg">does&nbsp;NOT&nbsp;mean&nbsp;pregnant&nbsp;now</span>.&nbsp;Otherwise&nbsp;false.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_7">7</td><td nowrap="nowrap"><span class="diff_sub">-&nbsp;gestational_weeks:&nbsp;if&nbsp;pregnant,&nbsp;the&nbsp;number&nbsp;of&nbsp;completed&nbsp;weeks.&nbsp;"22+3&nbsp;weeks"&nbsp;gi</span></td><td class="diff_next"></td><td class="diff_header" id="to0_7">7</td><td nowrap="nowrap"><span class="diff_add">-&nbsp;gestational_weeks:&nbsp;if&nbsp;pregnant,&nbsp;the&nbsp;number&nbsp;of&nbsp;completed&nbsp;weeks,&nbsp;as&nbsp;written&nbsp;in&nbsp;t</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ves&nbsp;22.&nbsp;"31&nbsp;weeks&nbsp;gestation"&nbsp;gives&nbsp;31.&nbsp;If&nbsp;not&nbsp;pregnant,&nbsp;null.</span></td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">he&nbsp;report.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_8">8</td><td nowrap="nowrap"><span class="diff_sub">-&nbsp;evidence:&nbsp;copy&nbsp;the&nbsp;exact&nbsp;words&nbsp;from&nbsp;the&nbsp;report&nbsp;that&nbsp;show&nbsp;the&nbsp;age.</span></td><td class="diff_next"></td><td class="diff_header" id="to0_8">8</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;"22+3&nbsp;weeks"&nbsp;gives&nbsp;22.&nbsp;"31&nbsp;weeks&nbsp;gestation"&nbsp;gives&nbsp;31.&nbsp;"22/40"&nbsp;gives&nbsp;22.&nbsp;"22w</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">3d"&nbsp;gives&nbsp;22.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_9">9</td><td nowrap="nowrap"><span class="diff_sub">-&nbsp;pregnancy_evidence:&nbsp;if&nbsp;pregnant,&nbsp;copy&nbsp;the&nbsp;exact&nbsp;words&nbsp;that&nbsp;show&nbsp;the&nbsp;pregnancy&nbsp;</span></td><td class="diff_next"></td><td class="diff_header" id="to0_9">9</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;NEVER&nbsp;calculate&nbsp;weeks&nbsp;from&nbsp;dates&nbsp;(LMP,&nbsp;EDD,&nbsp;due&nbsp;date,&nbsp;or&nbsp;any&nbsp;date).&nbsp;If&nbsp;no&nbsp;we</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">and&nbsp;the&nbsp;weeks&nbsp;(for&nbsp;example&nbsp;"Pregnant,&nbsp;22&nbsp;weeks");&nbsp;otherwise&nbsp;null.</span></td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ek&nbsp;number&nbsp;is&nbsp;written,&nbsp;use&nbsp;null.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_10">10</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;If&nbsp;not&nbsp;pregnant,&nbsp;use&nbsp;null.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_11">11</td><td nowrap="nowrap"><span class="diff_add">-&nbsp;Ignore&nbsp;lab&nbsp;values&nbsp;(haemoglobin,&nbsp;g/L,&nbsp;mmol/L),&nbsp;older&nbsp;results,&nbsp;and&nbsp;dates&nbsp;when&nbsp;re</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ading&nbsp;age&nbsp;and&nbsp;weeks.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_12">12</td><td nowrap="nowrap"><span class="diff_add">-&nbsp;evidence:&nbsp;copy&nbsp;the&nbsp;exact&nbsp;words&nbsp;from&nbsp;the&nbsp;report&nbsp;that&nbsp;show&nbsp;the&nbsp;age.&nbsp;The&nbsp;age_valu</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">e&nbsp;number&nbsp;must&nbsp;appear&nbsp;in&nbsp;this&nbsp;text.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_13">13</td><td nowrap="nowrap"><span class="diff_add">-&nbsp;pregnancy_evidence:&nbsp;if&nbsp;pregnant,&nbsp;copy&nbsp;ONE&nbsp;short&nbsp;piece&nbsp;of&nbsp;text&nbsp;exactly&nbsp;as&nbsp;it&nbsp;ap</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">pears&nbsp;in&nbsp;the&nbsp;report,&nbsp;letter&nbsp;for&nbsp;letter.&nbsp;It&nbsp;must&nbsp;show&nbsp;the&nbsp;pregnancy&nbsp;and&nbsp;contain&nbsp;t</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">he&nbsp;gestational_weeks&nbsp;number&nbsp;(for&nbsp;example,&nbsp;if&nbsp;the&nbsp;report&nbsp;says&nbsp;"Gestation:&nbsp;22+3",&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">copy&nbsp;"Gestation:&nbsp;22+3").</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_14">14</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;Do&nbsp;not&nbsp;rephrase.&nbsp;Do&nbsp;not&nbsp;join&nbsp;words&nbsp;from&nbsp;different&nbsp;places.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_15">15</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;If&nbsp;gestational_weeks&nbsp;is&nbsp;null,&nbsp;copy&nbsp;the&nbsp;exact&nbsp;words&nbsp;that&nbsp;show&nbsp;the&nbsp;pregnancy.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_16">16</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;-&nbsp;If&nbsp;not&nbsp;pregnant,&nbsp;use&nbsp;null.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to0_17">17</td><td nowrap="nowrap"><span class="diff_add">-&nbsp;Before&nbsp;answering,&nbsp;check&nbsp;two&nbsp;things:&nbsp;each&nbsp;quote&nbsp;is&nbsp;copied&nbsp;exactly&nbsp;from&nbsp;the&nbsp;repo</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">rt,&nbsp;and&nbsp;each&nbsp;number&nbsp;you&nbsp;return&nbsp;appears&nbsp;inside&nbsp;its&nbsp;quote.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from0_10">10</td><td nowrap="nowrap">Return&nbsp;only&nbsp;the&nbsp;JSON.</td><td class="diff_next"></td><td class="diff_header" id="to0_18">18</td><td nowrap="nowrap">Return&nbsp;only&nbsp;the&nbsp;JSON.</td></tr>
+        </tbody>
+    </table>
+<h3>haemoglobin</h3><p>Unchanged.</p>
+</body></html>

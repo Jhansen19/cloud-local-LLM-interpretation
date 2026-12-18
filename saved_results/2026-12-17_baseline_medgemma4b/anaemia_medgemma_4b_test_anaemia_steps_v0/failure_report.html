@@ -1,0 +1,223 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Where the local model fails – WHO anaemia classification</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1150px;margin:2rem auto;padding:0 1rem;color:#222;line-height:1.45}
+table{border-collapse:collapse;margin:.5rem 0 1.2rem} td,th{border:1px solid #ddd;padding:.3rem .55rem;text-align:left;vertical-align:top}
+.bar{background:#eee;width:120px;height:9px;display:inline-block;margin-right:.4rem} .bar span{display:block;height:9px}
+mark{background:#ffe08a} pre{white-space:pre-wrap;font-size:.78rem;margin:0} .note{color:#666;font-size:.9rem}
+.ex{border:1px solid #ddd;padding:.6rem;margin:.6rem 0} .cols{display:grid;grid-template-columns:3fr 2fr;gap:1rem;margin-top:.4rem}
+h5{margin:.3rem 0}
+</style></head><body>
+<h1>Where the local model fails – WHO anaemia classification</h1>
+<p class=note>50 made-up reports. Built from <code>raw.jsonl</code> in this folder. Report text stays on this computer.</p>
+<h2>1. In plain words</h2><ul><li><b>patient</b> step: <b>missed pregnancy</b> in 10 of 250 runs (4%). It happens mostly when <i>pregnancy mentioned</i> is <i>yes</i>: 10 of 95 such runs (11%, against 4% overall).</li><li><b>haemoglobin</b> step: <b>listed an extra result (e.g. MCHC or HbA1c)</b> in 36 of 250 runs (14%). It happens mostly when <i>layout</i> is <i>table or list</i>: 26 of 95 such runs (27%, against 14% overall).</li><li><b>haemoglobin</b> step: <b>missed a result (or wrong date)</b> in 5 of 250 runs (2%). It happens mostly when <i>haemoglobin unit</i> is <i>g/dL</i>: 5 of 75 such runs (7%, against 2% overall).</li><li><b>haemoglobin</b> step: <b>no usable answer</b> in 5 of 250 runs (2%). It happens mostly when <i>haemoglobin unit</i> is <i>mmol/L</i>: 5 of 45 such runs (11%, against 2% overall).</li><li>Local model alone: answered <b>pregnant, first trimester</b> where the answer was <b>pregnant, second trimester</b> (WHO population group) in 6 case(s).</li><li>Local model alone: answered <b>no anaemia</b> where the answer was <b>mild</b> (Anaemia severity) in 6 case(s).</li><li>Local model + full guideline: answered <b>mild</b> where the answer was <b>moderate</b> (Anaemia severity) in 6 case(s).</li><li>Local model + full guideline: answered <b>no anaemia</b> where the answer was <b>mild</b> (Anaemia severity) in 6 case(s).</li><li>Local model + cloud-written steps + safety checks: answered <b>non-pregnant woman 15+ years</b> where the answer was <b>pregnant, first trimester</b> (WHO population group) in 1 case(s).</li><li>Local model + cloud-written steps + safety checks: answered <b>non-pregnant woman 15+ years</b> where the answer was <b>pregnant, second trimester</b> (WHO population group) in 1 case(s).</li><li>Local model + cloud-written steps (no checks): answered <b>non-pregnant woman 15+ years</b> where the answer was <b>pregnant, first trimester</b> (WHO population group) in 2 case(s).</li><li>Local model + cloud-written steps (no checks): answered <b>moderate</b> where the answer was <b>mild</b> (Anaemia severity) in 1 case(s).</li></ul><p>The <b>needs-a-human flag</b> caught 1 of 3 wrong final answers, and sent 4 of 47 correct answers to a human unnecessarily.</p><h2>2. Reading mistakes per step – Local model + cloud-written steps + safety checks</h2><table><tr><th>Step</th><th>Runs</th><th>Runs fully right</th><th>Mistake</th><th>Runs with it</th></tr><tr><td rowspan=1>patient</td><td rowspan=1>250</td><td rowspan=1>96%</td><td>missed pregnancy</td><td>10 (4%)</td></tr><tr><td rowspan=3>haemoglobin</td><td rowspan=3>250</td><td rowspan=3>84%</td><td>listed an extra result (e.g. MCHC or HbA1c)</td><td>36 (14%)</td></tr><tr><td>missed a result (or wrong date)</td><td>5 (2%)</td></tr><tr><td>no usable answer</td><td>5 (2%)</td></tr></table><h3>Share of runs with a mistake, by kind of report</h3><p class=note>A step that fails much more on one kind of report shows what the model does not understand.</p><details><summary><b>patient</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>age in months</td><td>no</td><td>210</td><td><div class=bar><span style='width:5%;background:#c0392b'></span></div>5%</td></tr><tr><td>age in months</td><td>yes</td><td>40</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>45</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>day.month.year</td><td>120</td><td><div class=bar><span style='width:8%;background:#c0392b'></span></div>8%</td></tr><tr><td>date style</td><td>written month</td><td>85</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>haemoglobin unit</td><td>g/L</td><td>130</td><td><div class=bar><span style='width:4%;background:#c0392b'></span></div>4%</td></tr><tr><td>haemoglobin unit</td><td>g/dL</td><td>75</td><td><div class=bar><span style='width:7%;background:#c0392b'></span></div>7%</td></tr><tr><td>haemoglobin unit</td><td>mmol/L</td><td>45</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>prose</td><td>155</td><td><div class=bar><span style='width:6%;background:#c0392b'></span></div>6%</td></tr><tr><td>layout</td><td>table or list</td><td>95</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>no</td><td>110</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>140</td><td><div class=bar><span style='width:7%;background:#c0392b'></span></div>7%</td></tr><tr><td>pregnancy mentioned</td><td>no</td><td>155</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>pregnancy mentioned</td><td>yes</td><td>95</td><td><div class=bar><span style='width:11%;background:#c0392b'></span></div>11%</td></tr></table></details><details><summary><b>haemoglobin</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>age in months</td><td>no</td><td>210</td><td><div class=bar><span style='width:20%;background:#c0392b'></span></div>20%</td></tr><tr><td>age in months</td><td>yes</td><td>40</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>45</td><td><div class=bar><span style='width:22%;background:#c0392b'></span></div>22%</td></tr><tr><td>date style</td><td>day.month.year</td><td>120</td><td><div class=bar><span style='width:17%;background:#c0392b'></span></div>17%</td></tr><tr><td>date style</td><td>written month</td><td>85</td><td><div class=bar><span style='width:13%;background:#c0392b'></span></div>13%</td></tr><tr><td>haemoglobin unit</td><td>g/L</td><td>130</td><td><div class=bar><span style='width:12%;background:#c0392b'></span></div>12%</td></tr><tr><td>haemoglobin unit</td><td>g/dL</td><td>75</td><td><div class=bar><span style='width:27%;background:#c0392b'></span></div>27%</td></tr><tr><td>haemoglobin unit</td><td>mmol/L</td><td>45</td><td><div class=bar><span style='width:11%;background:#c0392b'></span></div>11%</td></tr><tr><td>layout</td><td>prose</td><td>155</td><td><div class=bar><span style='width:6%;background:#c0392b'></span></div>6%</td></tr><tr><td>layout</td><td>table or list</td><td>95</td><td><div class=bar><span style='width:33%;background:#c0392b'></span></div>33%</td></tr><tr><td>older results listed</td><td>no</td><td>110</td><td><div class=bar><span style='width:28%;background:#c0392b'></span></div>28%</td></tr><tr><td>older results listed</td><td>yes</td><td>140</td><td><div class=bar><span style='width:7%;background:#c0392b'></span></div>7%</td></tr><tr><td>pregnancy mentioned</td><td>no</td><td>155</td><td><div class=bar><span style='width:10%;background:#c0392b'></span></div>10%</td></tr><tr><td>pregnancy mentioned</td><td>yes</td><td>95</td><td><div class=bar><span style='width:26%;background:#c0392b'></span></div>26%</td></tr></table></details><h2>2. Reading mistakes per step – Local model + cloud-written steps (no checks)</h2><table><tr><th>Step</th><th>Runs</th><th>Runs fully right</th><th>Mistake</th><th>Runs with it</th></tr><tr><td rowspan=1>patient</td><td rowspan=1>250</td><td rowspan=1>94%</td><td>missed pregnancy</td><td>15 (6%)</td></tr><tr><td rowspan=2>haemoglobin</td><td rowspan=2>250</td><td rowspan=2>80%</td><td>listed an extra result (e.g. MCHC or HbA1c)</td><td>49 (20%)</td></tr><tr><td>missed a result (or wrong date)</td><td>10 (4%)</td></tr></table><h3>Share of runs with a mistake, by kind of report</h3><p class=note>A step that fails much more on one kind of report shows what the model does not understand.</p><details><summary><b>patient</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>age in months</td><td>no</td><td>210</td><td><div class=bar><span style='width:7%;background:#c0392b'></span></div>7%</td></tr><tr><td>age in months</td><td>yes</td><td>40</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>45</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>day.month.year</td><td>120</td><td><div class=bar><span style='width:12%;background:#c0392b'></span></div>12%</td></tr><tr><td>date style</td><td>written month</td><td>85</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>haemoglobin unit</td><td>g/L</td><td>130</td><td><div class=bar><span style='width:4%;background:#c0392b'></span></div>4%</td></tr><tr><td>haemoglobin unit</td><td>g/dL</td><td>75</td><td><div class=bar><span style='width:13%;background:#c0392b'></span></div>13%</td></tr><tr><td>haemoglobin unit</td><td>mmol/L</td><td>45</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>layout</td><td>prose</td><td>155</td><td><div class=bar><span style='width:6%;background:#c0392b'></span></div>6%</td></tr><tr><td>layout</td><td>table or list</td><td>95</td><td><div class=bar><span style='width:5%;background:#c0392b'></span></div>5%</td></tr><tr><td>older results listed</td><td>no</td><td>110</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>older results listed</td><td>yes</td><td>140</td><td><div class=bar><span style='width:11%;background:#c0392b'></span></div>11%</td></tr><tr><td>pregnancy mentioned</td><td>no</td><td>155</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>pregnancy mentioned</td><td>yes</td><td>95</td><td><div class=bar><span style='width:16%;background:#c0392b'></span></div>16%</td></tr></table></details><details><summary><b>haemoglobin</b></summary><table><tr><th>Feature</th><th>Value</th><th>Runs</th><th>With a mistake</th></tr><tr><td>age in months</td><td>no</td><td>210</td><td><div class=bar><span style='width:23%;background:#c0392b'></span></div>23%</td></tr><tr><td>age in months</td><td>yes</td><td>40</td><td><div class=bar><span style='width:0%;background:#c0392b'></span></div>0%</td></tr><tr><td>date style</td><td>ISO</td><td>45</td><td><div class=bar><span style='width:20%;background:#c0392b'></span></div>20%</td></tr><tr><td>date style</td><td>day.month.year</td><td>120</td><td><div class=bar><span style='width:20%;background:#c0392b'></span></div>20%</td></tr><tr><td>date style</td><td>written month</td><td>85</td><td><div class=bar><span style='width:19%;background:#c0392b'></span></div>19%</td></tr><tr><td>haemoglobin unit</td><td>g/L</td><td>130</td><td><div class=bar><span style='width:18%;background:#c0392b'></span></div>18%</td></tr><tr><td>haemoglobin unit</td><td>g/dL</td><td>75</td><td><div class=bar><span style='width:19%;background:#c0392b'></span></div>19%</td></tr><tr><td>haemoglobin unit</td><td>mmol/L</td><td>45</td><td><div class=bar><span style='width:27%;background:#c0392b'></span></div>27%</td></tr><tr><td>layout</td><td>prose</td><td>155</td><td><div class=bar><span style='width:15%;background:#c0392b'></span></div>15%</td></tr><tr><td>layout</td><td>table or list</td><td>95</td><td><div class=bar><span style='width:26%;background:#c0392b'></span></div>26%</td></tr><tr><td>older results listed</td><td>no</td><td>110</td><td><div class=bar><span style='width:27%;background:#c0392b'></span></div>27%</td></tr><tr><td>older results listed</td><td>yes</td><td>140</td><td><div class=bar><span style='width:14%;background:#c0392b'></span></div>14%</td></tr><tr><td>pregnancy mentioned</td><td>no</td><td>155</td><td><div class=bar><span style='width:14%;background:#c0392b'></span></div>14%</td></tr><tr><td>pregnancy mentioned</td><td>yes</td><td>95</td><td><div class=bar><span style='width:29%;background:#c0392b'></span></div>29%</td></tr></table></details><h2>3. Confused final answers</h2><h4>Local model alone</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>WHO population group</td><td>pregnant, second trimester</td><td>pregnant, first trimester</td><td>6</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>no anaemia</td><td>6</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>moderate</td><td>4</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>severe</td><td>3</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>severe</td><td>3</td></tr><tr><td>WHO population group</td><td>pregnant, second trimester</td><td>non-pregnant woman 15+ years</td><td>3</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>mild</td><td>3</td></tr><tr><td>Anaemia severity</td><td>moderate</td><td>mild</td><td>3</td></tr></table><h4>Local model + full guideline</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>Anaemia severity</td><td>moderate</td><td>mild</td><td>6</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>no anaemia</td><td>6</td></tr><tr><td>WHO population group</td><td>pregnant, first trimester</td><td>pregnant, second trimester</td><td>5</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>mild</td><td>5</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>severe</td><td>4</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>severe</td><td>3</td></tr><tr><td>WHO population group</td><td>child 6-23 months</td><td>child 24-59 months</td><td>3</td></tr><tr><td>Anaemia severity</td><td>moderate</td><td>severe</td><td>2</td></tr></table><h4>Local model + cloud-written steps + safety checks</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>WHO population group</td><td>pregnant, first trimester</td><td>non-pregnant woman 15+ years</td><td>1</td></tr><tr><td>WHO population group</td><td>pregnant, second trimester</td><td>non-pregnant woman 15+ years</td><td>1</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>moderate</td><td>1</td></tr><tr><td>WHO population group</td><td>pregnant, third trimester</td><td>None</td><td>1</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>None</td><td>1</td></tr></table><h4>Local model + cloud-written steps (no checks)</h4><table><tr><th>Field</th><th>Right answer</th><th>Model said</th><th>Cases</th></tr><tr><td>WHO population group</td><td>pregnant, first trimester</td><td>non-pregnant woman 15+ years</td><td>2</td></tr><tr><td>Anaemia severity</td><td>mild</td><td>moderate</td><td>1</td></tr><tr><td>WHO population group</td><td>pregnant, second trimester</td><td>non-pregnant woman 15+ years</td><td>1</td></tr><tr><td>Anaemia severity</td><td>no anaemia</td><td>moderate</td><td>1</td></tr></table><h2>4. What the self-checks caught (no answer key needed)</h2><p class=note>These signals exist on real reports too. They are what the private feedback loop sends to the cloud, as counts only.</p><table><tr><th>Step: problem</th><th>First try</th><th>After retries</th></tr><tr><td>combine: combine_error</td><td>0</td><td>5</td></tr><tr><td>haemoglobin: evidence_not_in_report</td><td>7</td><td>5</td></tr><tr><td>haemoglobin: number_not_in_evidence</td><td>5</td><td>5</td></tr><tr><td>haemoglobin: unparsed_json</td><td>6</td><td>5</td></tr><tr><td>patient: evidence_not_in_report</td><td>5</td><td>0</td></tr><tr><td>patient: number_not_in_evidence</td><td>10</td><td>10</td></tr></table><p>Steps asked again: patient 15×, haemoglobin 18×</p><h2>5. Examples</h2><p class=note>Highlighted: the text the model quoted as its evidence.</p><h3>haemoglobin: listed an extra result (e.g. MCHC or HbA1c)</h3><div class=ex><b>anaemia505</b> (run 0) – passed the self-checks<div class=cols><pre>HAEMATOLOGY REPORT          Printed: 24 Apr 2026
+Patient: Ingrid Nielsen   Sex: F   Age: 36 years   Pregnant, 31 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+19 Apr 2026  <mark>Hb                          8.7 g/dL</mark>
+19 Apr 2026  <mark>Haematocrit                0.30 L/L</mark>
+19 Apr 2026  Ferritin                    116 µg/L
+19 Apr 2026  HbA1c                        57 mmol/mol
+19 Apr 2026  MCV                          69 fL
+19 Apr 2026  MCHC                        320 g/L
+19 Apr 2026  Platelets                   380 x10^9/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-19&quot;,
+   &quot;value&quot;: 8.7,
+   &quot;unit&quot;: &quot;g/dL&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-04-19&quot;,
+   &quot;value&quot;: 8.7,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Hb 8.7 g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-04-19&quot;,
+   &quot;value&quot;: 0.3,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haematocrit 0.30 L/L&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>anaemia508</b> (run 0) – passed the self-checks<div class=cols><pre>HAEMATOLOGY REPORT          Printed: 19.03.2026
+Patient: Anna Hansen   Sex: F   Age: 12 years
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+19.03.2026   <mark>Hb                         15.0 g/dL</mark>
+19.03.2026   <mark>HbA1c                        43 mmol/mol</mark>
+19.03.2026   White cell count            6.2 x10^9/L
+19.03.2026   CRP                          39 mg/L
+19.03.2026   MCHC                        342 g/L
+19.03.2026   Ferritin                     12 µg/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-03-19&quot;,
+   &quot;value&quot;: 15.0,
+   &quot;unit&quot;: &quot;g/dL&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-03-19&quot;,
+   &quot;value&quot;: 15.0,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Hb 15.0 g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-03-19&quot;,
+   &quot;value&quot;: 43,
+   &quot;unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;HbA1c 43 mmol/mol&quot;
+  }
+ ]
+}</pre></div></div></div><div class=ex><b>anaemia509</b> (run 0) – self-check: number_not_in_evidence<div class=cols><pre>HAEMATOLOGY REPORT          Printed: 25 Oct 2026
+Patient: Birgit Bech   Sex: F   Age: 27 years   G2P0, 23 weeks gestation
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+21 Oct 2026  <mark>Haemoglobin (Hb)            7.3 g/dL</mark>
+21 Oct 2026  CRP                          37 mg/L
+21 Oct 2026  <mark>HbA1c                        43 mmol/mol</mark>
+21 Oct 2026  White cell count            4.5 x10^9/L
+21 Oct 2026  <mark>Haematocrit                0.35 L/L</mark>
+21 Oct 2026  MCV                          95 fL</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-10-21&quot;,
+   &quot;value&quot;: 7.3,
+   &quot;unit&quot;: &quot;g/dL&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-10-21&quot;,
+   &quot;value&quot;: 7.3,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haemoglobin (Hb) 7.3 g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-21&quot;,
+   &quot;value&quot;: 37,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haemoglobin (Hb) 7.3 g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-21&quot;,
+   &quot;value&quot;: 43,
+   &quot;unit&quot;: &quot;mmol/L&quot;,
+   &quot;evidence&quot;: &quot;HbA1c 43 mmol/mol&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-10-21&quot;,
+   &quot;value&quot;: 0.35,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haematocrit 0.35 L/L&quot;
+  }
+ ]
+}</pre></div></div></div><h3>haemoglobin: missed a result (or wrong date)</h3><div class=ex><b>anaemia530</b> (run 0) – passed the self-checks<div class=cols><pre>HAEMATOLOGY REPORT          Printed: 20.06.2026
+Patient: Karin Hansen   Sex: F   Age: 39 years   Gestation: 7+4 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+18.06.2026   <mark>Haemoglobin                10.6 g/dL</mark>
+09.06.2025   <mark>Haemoglobin                13.1 g/dL</mark>
+18.06.2026   MCHC                        334 g/L
+18.06.2026   Ferritin                    120 µg/L
+18.06.2026   HbA1c                        55 mmol/mol
+18.06.2026   Haematocrit                0.40 L/L
+18.06.2026   Platelets                   257 x10^9/L
+18.06.2026   CRP                           2 mg/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-18&quot;,
+   &quot;value&quot;: 10.6,
+   &quot;unit&quot;: &quot;g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2025-06-09&quot;,
+   &quot;value&quot;: 13.1,
+   &quot;unit&quot;: &quot;g/dL&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-06-09&quot;,
+   &quot;value&quot;: 13.1,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haemoglobin 13.1 g/dL&quot;
+  },
+  {
+   &quot;date&quot;: &quot;2026-06-18&quot;,
+   &quot;value&quot;: 10.6,
+   &quot;unit&quot;: &quot;g/dL&quot;,
+   &quot;evidence&quot;: &quot;Haemoglobin 10.6 g/dL&quot;
+  }
+ ]
+}</pre></div></div></div><h3>haemoglobin: no usable answer</h3><div class=ex><b>anaemia544</b> (run 0) – self-check: unparsed_json<div class=cols><pre>HAEMATOLOGY REPORT          Printed: 2026-01-17
+Patient: Karin Nielsen   Sex: F   Age: 28 years   Pregnant, 35 weeks
+
+Date         Test                     Result Unit
+--------------------------------------------------------
+2026-01-16   Hb                          8.3 mmol/L
+2026-01-16   MCHC                        322 g/L
+2026-01-16   MCV                          82 fL
+2026-01-16   HbA1c                        55 mmol/mol
+2026-01-16   Ferritin                    201 µg/L
+2026-01-16   Haematocrit                0.34 L/L
+2026-01-16   CRP                          34 mg/L</pre><div><h5>Expected</h5><pre>{
+ &quot;results&quot;: [
+  {
+   &quot;date&quot;: &quot;2026-01-16&quot;,
+   &quot;value&quot;: 8.3,
+   &quot;unit&quot;: &quot;mmol/L&quot;
+  }
+ ]
+}</pre><h5>Model gave</h5><pre>{
+ &quot;_unparsed&quot;: &quot;{\n  \&quot;results\&quot;: [\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/dL\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/dL\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;mmol/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 mmol/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;2026-01-16\&quot;,\n      \&quot;value\&quot;: 8.3,\n      \&quot;unit\&quot;: \&quot;g/L\&quot;,\n      \&quot;evidence\&quot;: \&quot;Hb 8.3 g/L\&quot;\n    },\n    {\n      \&quot;date\&quot;: \&quot;20&quot;
+}</pre></div></div></div><h3>patient: missed pregnancy</h3><div class=ex><b>anaemia523</b> (run 0) – passed the self-checks<div class=cols><pre>CLINIC NOTE (06.01.2026)
+Patient: Hanne Vestergaard, F, <mark>age 19 years</mark>
+Gestation: 8+4 weeks
+
+Routine check. Full blood count: haemoglobin (hb) 120 g/L on 02.01.2026. Also: MCV 84 fL, CRP 24 mg/L, MCHC 339 g/L.
+Plan: review at next visit.</pre><div><h5>Expected</h5><pre>{
+ &quot;age_value&quot;: 19,
+ &quot;age_unit&quot;: &quot;years&quot;,
+ &quot;sex&quot;: &quot;female&quot;,
+ &quot;pregnant&quot;: true,
+ &quot;gestational_weeks&quot;: 8
+}</pre><h5>Model gave</h5><pre>{
+ &quot;age_value&quot;: 19,
+ &quot;age_unit&quot;: &quot;years&quot;,
+ &quot;sex&quot;: &quot;female&quot;,
+ &quot;pregnant&quot;: false,
+ &quot;gestational_weeks&quot;: null,
+ &quot;evidence&quot;: &quot;age 19 years&quot;,
+ &quot;pregnancy_evidence&quot;: null
+}</pre></div></div></div><div class=ex><b>anaemia538</b> (run 0) – passed the self-checks<div class=cols><pre>CLINIC NOTE (21.03.2026)
+Patient: Lena Krag, F, <mark>age 29 years</mark>
+Gestation: 17+6 weeks
+
+Routine check. Full blood count: hemoglobin 10.8 g/dL on 19.03.2026; hemoglobin 6.1 g/dL on 07.11.2025. Also: Haematocrit 0.26 L/L, MCV 88 fL, MCHC 312 g/L, CRP 38 mg/L, White cell count 8.9 x10^9/L, Platelets 233 x10^9/L.
+Plan: review at next visit.</pre><div><h5>Expected</h5><pre>{
+ &quot;age_value&quot;: 29,
+ &quot;age_unit&quot;: &quot;years&quot;,
+ &quot;sex&quot;: &quot;female&quot;,
+ &quot;pregnant&quot;: true,
+ &quot;gestational_weeks&quot;: 17
+}</pre><h5>Model gave</h5><pre>{
+ &quot;age_value&quot;: 29,
+ &quot;age_unit&quot;: &quot;years&quot;,
+ &quot;sex&quot;: &quot;female&quot;,
+ &quot;pregnant&quot;: false,
+ &quot;gestational_weeks&quot;: null,
+ &quot;evidence&quot;: &quot;age 29 years&quot;,
+ &quot;pregnancy_evidence&quot;: null
+}</pre></div></div></div></body></html>

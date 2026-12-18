@@ -1,0 +1,279 @@
+{
+  "meta": {
+    "model": "medgemma:4b",
+    "split": "test",
+    "runs": 5,
+    "prompts": "steps_v0.json",
+    "n_cases": 50
+  },
+  "summary": {
+    "local_only": {
+      "n": 50,
+      "acc_g_category": 0.4,
+      "kappa_g_category": 0.25632126921170056,
+      "confusion_g_category": {
+        "G1": {
+          "G1": 2,
+          "G3a": 2,
+          "G3b": 1
+        },
+        "G2": {
+          "G2": 4,
+          "G3a": 4,
+          "G1": 1
+        },
+        "G3a": {
+          "G2": 2,
+          "G3a": 8,
+          "G3b": 1
+        },
+        "G3b": {
+          "G3a": 4,
+          "G5": 1,
+          "G3b": 3,
+          "G4": 2
+        },
+        "G4": {
+          "G3a": 4,
+          "G3b": 4,
+          "G4": 2,
+          "G5": 2
+        },
+        "G5": {
+          "G4": 1,
+          "G5": 1,
+          "G3b": 1
+        }
+      },
+      "acc_a_category": 0.34,
+      "kappa_a_category": 0.1090712742980562,
+      "confusion_a_category": {
+        "A1": {
+          "A1": 2,
+          "A2": 22,
+          "A3": 2
+        },
+        "A2": {
+          "A3": 5,
+          "A2": 8
+        },
+        "A3": {
+          "A3": 7,
+          "A2": 4
+        }
+      },
+      "acc_ckd_status": 0.58,
+      "kappa_ckd_status": 0.1386382280557834,
+      "confusion_ckd_status": {
+        "no CKD": {
+          "no CKD": 2,
+          "CKD": 7,
+          "possible CKD (repeat test)": 2
+        },
+        "possible CKD (repeat test)": {
+          "CKD": 10,
+          "possible CKD (repeat test)": 1
+        },
+        "CKD": {
+          "CKD": 26,
+          "possible CKD (repeat test)": 2
+        }
+      },
+      "acc_risk": 0.2,
+      "kappa_risk": 0.08466819221967964,
+      "confusion_risk": {
+        "low": {
+          "low": 4,
+          "moderate": 7
+        },
+        "moderate": {
+          "moderate": 5
+        },
+        "high": {
+          "high": 1,
+          "moderate": 11
+        },
+        "very high": {
+          "low": 1,
+          "moderate": 17,
+          "high": 4
+        }
+      },
+      "acc_full_staging": 0.06,
+      "no_answer": 0
+    },
+    "local_guideline": {
+      "n": 50,
+      "acc_g_category": 0.46,
+      "kappa_g_category": 0.33068914229053054,
+      "confusion_g_category": {
+        "G1": {
+          "G2": 3,
+          "G3b": 1,
+          "G1": 1
+        },
+        "G2": {
+          "G2": 6,
+          "G3a": 1,
+          "G3b": 2
+        },
+        "G3a": {
+          "G3a": 6,
+          "G3b": 5
+        },
+        "G3b": {
+          "G3b": 3,
+          "G4": 4,
+          "G3a": 3
+        },
+        "G4": {
+          "G4": 5,
+          "G5": 3,
+          "G3b": 2,
+          "G3a": 2
+        },
+        "G5": {
+          "G5": 2,
+          "G4": 1
+        }
+      },
+      "acc_a_category": 0.38,
+      "kappa_a_category": 0.14835164835164832,
+      "confusion_a_category": {
+        "A1": {
+          "A1": 4,
+          "A2": 21,
+          "A3": 1
+        },
+        "A2": {
+          "A3": 4,
+          "A2": 9
+        },
+        "A3": {
+          "A3": 6,
+          "A2": 5
+        }
+      },
+      "acc_ckd_status": 0.54,
+      "kappa_ckd_status": 0.02953586497890298,
+      "confusion_ckd_status": {
+        "no CKD": {
+          "possible CKD (repeat test)": 2,
+          "CKD": 8,
+          "no CKD": 1
+        },
+        "possible CKD (repeat test)": {
+          "CKD": 11
+        },
+        "CKD": {
+          "CKD": 26,
+          "possible CKD (repeat test)": 2
+        }
+      },
+      "acc_risk": 0.54,
+      "kappa_risk": 0.36146585230427547,
+      "confusion_risk": {
+        "low": {
+          "moderate": 8,
+          "high": 2,
+          "low": 1
+        },
+        "moderate": {
+          "high": 5
+        },
+        "high": {
+          "high": 10,
+          "moderate": 1,
+          "very high": 1
+        },
+        "very high": {
+          "very high": 16,
+          "high": 5,
+          "moderate": 1
+        }
+      },
+      "acc_full_staging": 0.14,
+      "no_answer": 0
+    },
+    "orchestrated": {
+      "n": 50,
+      "acc_g_category": 0.92,
+      "kappa_g_category": 0.9028654686741137,
+      "confusion_g_category": {
+        "G1": {
+          "G1": 5
+        },
+        "G2": {
+          "G2": 7,
+          "null": 2
+        },
+        "G3a": {
+          "G3a": 10,
+          "null": 1
+        },
+        "G3b": {
+          "G3b": 9,
+          "null": 1
+        },
+        "G4": {
+          "G4": 12
+        },
+        "G5": {
+          "G5": 3
+        }
+      },
+      "acc_a_category": 0.9,
+      "kappa_a_category": 0.8463429625076827,
+      "confusion_a_category": {
+        "A1": {
+          "A1": 23,
+          "null": 3
+        },
+        "A2": {
+          "A2": 11,
+          "A3": 1,
+          "null": 1
+        },
+        "A3": {
+          "A3": 11
+        }
+      },
+      "acc_ckd_status": 0.92,
+      "kappa_ckd_status": 0.8697068403908795,
+      "confusion_ckd_status": {
+        "no CKD": {
+          "no CKD": 9,
+          "null": 2
+        },
+        "possible CKD (repeat test)": {
+          "possible CKD (repeat test)": 10,
+          "null": 1
+        },
+        "CKD": {
+          "CKD": 27,
+          "null": 1
+        }
+      },
+      "acc_risk": 0.92,
+      "kappa_risk": 0.8871331828442438,
+      "confusion_risk": {
+        "low": {
+          "low": 9,
+          "null": 2
+        },
+        "moderate": {
+          "moderate": 5
+        },
+        "high": {
+          "high": 10,
+          "null": 2
+        },
+        "very high": {
+          "very high": 22
+        }
+      },
+      "acc_full_staging": 0.9,
+      "no_answer": 4
+    }
+  }
+}
